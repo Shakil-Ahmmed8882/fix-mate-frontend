@@ -1,26 +1,228 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* =============================================================================
+   1. DESIGN TOKENS
+   Single source of truth for color/radius/shadow. Components consume these
+   through semantic Tailwind classes (bg-card, text-muted-foreground, ...) —
+   never raw hex. Rebrand a project by editing this block only.
+   ========================================================================== */
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surface — workshop paper */
+  --background: #f6f3ec;
+  --foreground: #1c1a17;
+  --card: #ffffff;
+  --card-foreground: #1c1a17;
+
+  /* Brand — safety orange */
+  --primary: #e0562b;
+  --primary-foreground: #ffffff;
+
+  /* Neutral */
+  --muted: #ede8dc;
+  --muted-foreground: #6b6459;
+  --border: #dad3c4;
+  --input: #ede8dc;
+  --ring: #1c1a17;
+
+  /* Status — docket stamps */
+  --success: #2f6b4f;
+  --warning: #e0562b;
+  --danger: #b3261e;
+  --info: #2f5d8a;
+
+  /* Dashboard shell surfaces — clipboard rail sits a shade off the card */
+  --sidebar: #efe9db;
+  --sidebar-foreground: #1c1a17;
+  --sidebar-border: #dad3c4;
+  --sidebar-accent: #e0562b1a;
+  --topbar: #f6f3ecdd;
+
+  /* Radius */
+  --radius-card: 0.75rem;
+  --radius-pill: 60px;
+
+  /* shadcn/ui compatibility aliases — mapped onto the tokens above, not new colors */
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --destructive: var(--danger);
+  --radius: var(--radius-card);
 }
+
+:root[data-theme="dark"] {
+  --background: #17140f;
+  --foreground: #f2ede1;
+  --card: #211d16;
+  --card-foreground: #f2ede1;
+  --muted: #2a251c;
+  --muted-foreground: #a89e8c;
+  --border: #3a3325;
+  --input: #2a251c;
+  --ring: #f2ede1;
+
+  --success: #4c9a70;
+  --warning: #e97a4d;
+  --danger: #d9564c;
+  --info: #5b8fc7;
+  --primary: #e97a4d;
+
+  --sidebar: #1c1811;
+  --sidebar-foreground: #f2ede1;
+  --sidebar-border: #3a3325;
+  --sidebar-accent: #e97a4d26;
+  --topbar: #17140fcc;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    --background: #17140f;
+    --foreground: #f2ede1;
+    --card: #211d16;
+    --card-foreground: #f2ede1;
+    --muted: #2a251c;
+    --muted-foreground: #a89e8c;
+    --border: #3a3325;
+    --input: #2a251c;
+    --ring: #f2ede1;
+
+    --success: #4c9a70;
+    --warning: #e97a4d;
+    --danger: #d9564c;
+    --info: #5b8fc7;
+    --primary: #e97a4d;
+
+    --sidebar: #1c1811;
+    --sidebar-foreground: #f2ede1;
+    --sidebar-border: #3a3325;
+    --sidebar-accent: #e97a4d26;
+    --topbar: #17140fcc;
+  }
+}
+
+/* =============================================================================
+   2. TAILWIND THEME MAPPING
+   Exposes the tokens above as utilities: bg-card, text-danger, rounded-card...
+   ========================================================================== */
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-topbar: var(--topbar);
+
+  --radius-card: var(--radius-card);
+  --radius-pill: var(--radius-pill);
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-barlow-condensed);
+
+  /* shadcn/ui compatibility aliases */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* =============================================================================
+   3. BASE
+   ========================================================================== */
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =============================================================================
+   4. UTILITIES
+   ========================================================================== */
+
+@utility shadow-card {
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 4%);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility font-display {
+  font-family: var(--font-display), Arial, Helvetica, sans-serif;
+}
+
+@utility bg-paper-grain {
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--foreground) 1px, transparent 0);
+  background-size: 20px 20px;
+  opacity: 0.035;
+}
+
+@utility ticket-notch {
+  mask-image:
+    radial-gradient(circle 7px at 0 50%, transparent 98%, black 100%),
+    radial-gradient(circle 7px at 100% 50%, transparent 98%, black 100%);
+  mask-composite: intersect;
+}
+
+/* =============================================================================
+   5. KEYFRAMES
+   ========================================================================== */
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: scale(2.2) rotate(-8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.94) rotate(-8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-8deg);
+  }
 }
