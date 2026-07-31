@@ -19,7 +19,7 @@ interface RoleSelectProps {
 export function RoleSelect({ value, onChange, error }: RoleSelectProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-sm font-medium text-foreground">I'm signing up as</span>
+      <span className="text-sm font-medium text-foreground">I&apos;m signing up as</span>
       <RadioGroup
         value={value}
         onValueChange={(next) => onChange(next as AuthRole)}

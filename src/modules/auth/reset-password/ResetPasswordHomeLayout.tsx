@@ -36,7 +36,7 @@ export function ResetPasswordHomeLayout() {
             <TicketX className="size-7" aria-hidden="true" />
           </span>
           <h2 className="mt-4 font-display text-2xl font-semibold tracking-tight text-foreground">
-            This link isn't valid
+            This link isn&apos;t valid
           </h2>
           <p className="mt-2 max-w-[32ch] text-sm text-muted-foreground">
             Reset links expire after a while. Request a fresh one to continue.
