@@ -1,0 +1,1263 @@
+{
+    "info": {
+        "_postman_id": "fixmate-api-collection",
+        "name": "FixMate API",
+        "description": "# FixMate API\n\n**FixMate is a home-services marketplace.** A customer browses service categories, picks a technician's service, and books a time. The technician accepts the request; the customer pays for it through **Stripe Checkout**; the technician then carries the job through to completion, and the customer leaves a review. Admins oversee the whole system — they manage users, categories, and every booking.\n\nPayments are handled with **Stripe** (test mode) end to end — a real Checkout session is created and a signed Stripe webhook confirms it.\n\n---\n\n## How this collection is organised (by module, not by role)\n\nEvery folder is a **resource/module**, and it contains **all** operations on that resource — create, read, update, delete, and the role-restricted ones — together in one place. You never leave the `Categories` folder to create a category, or hop to an `Admin` folder to see all bookings. Which role a request needs is written on each request; the grouping stays by module.\n\nEach folder's **description** (this info panel, one level down) lists its endpoints in a small table: method, path, who can call it, and what it does. Open a folder to see its module doc.\n\n---\n\n## Roles — who can do what\n\n| Capability | Customer | Technician | Admin |\n|---|:---:|:---:|:---:|\n| Register / login / manage own profile & password | ✅ | ✅ | login only |\n| Browse categories / services / technicians | ✅ | ✅ | ✅ |\n| Create a booking | ✅ | — | — |\n| Cancel own booking (before IN_PROGRESS) | ✅ | — | — |\n| Pay for a booking (Stripe) | ✅ | — | — |\n| Review a completed booking | ✅ | — | — |\n| See own bookings | ✅ (as customer) | ✅ (assigned) | — |\n| Accept / decline / progress / complete a booking | — | ✅ | — |\n| Manage own technician profile & availability | — | ✅ | — |\n| See ALL users / bookings | — | — | ✅ |\n| Ban / unban a user | — | — | ✅ |\n| Create categories | — | — | ✅ |\n\n---\n\n## Seeded accounts (run `npm run seed` once against the target database)\n\n| Role | Email | Password |\n|---|---|---|\n| Admin | `admin@fixmate.dev` (or your `ADMIN_EMAIL`) | your `ADMIN_PASSWORD` |\n| Technician (sample) | `sam.technician@fixmate.dev` | `Secret123!` |\n\nThe seed also creates a `Plumbing` category and a `Kitchen sink repair` service under the sample technician, so `Bookings > Create` has something real to book immediately.\n\n---\n\n## Variables & auth\n\nAll variables (`baseUrl`, `accessToken`, `bookingId`, …) are **collection-scoped** — they live only inside this collection and won't collide with any other project's Postman globals. Just import and run; no separate environment file.\n\n`Login` and `Register` auto-save the tokens and the relevant id into collection variables via a Test script, and every protected request sends `Authorization: Bearer {{accessToken}}` — you never copy a token by hand. Run `Login` for whichever role you want to act as; it overwrites `accessToken` for subsequent requests. `Bookings > Create`, `Payments > Create`, and `Categories > Create` similarly save `bookingId` / `paymentId` / `categoryId`.\n\n---\n\n## A full run-through\n\n1. **User > Register** (or use a seeded account), then **Auth > Login** as that role.\n2. **Categories / Services > Get All (public)** and **User > Get All Technicians (public)** — browse.\n3. **Bookings > Create** (as customer) → login as the technician → **Bookings > Update Status (technician)** = `ACCEPTED`.\n4. Login as the customer → **Payments > Create** → pay the returned `checkoutUrl` with Stripe test card `4242 4242 4242 4242`.\n5. Login as technician → push status `IN_PROGRESS` → `COMPLETED`.\n6. Login as customer → **Reviews > Create**.\n7. Login as admin → **User / Bookings > Get All (admin)** to oversee everything.\n\n---\n\n## Error shape\n\nEvery error returns the same JSON:\n```json\n{ \"success\": false, \"message\": \"...\", \"errorDetails\": null }\n```\nValidation failures populate `errorDetails` with a list of `{ field, message }`.\n",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "http://localhost:5000",
+            "type": "default"
+        },
+        {
+            "key": "accessToken",
+            "value": "",
+            "type": "secret"
+        },
+        {
+            "key": "refreshToken",
+            "value": "",
+            "type": "secret"
+        },
+        {
+            "key": "customerId",
+            "value": "",
+            "type": "default"
+        },
+        {
+            "key": "technicianId",
+            "value": "",
+            "type": "default"
+        },
+        {
+            "key": "adminId",
+            "value": "",
+            "type": "default"
+        },
+        {
+            "key": "categoryId",
+            "value": "",
+            "type": "default"
+        },
+        {
+            "key": "serviceId",
+            "value": "",
+            "type": "default"
+        },
+        {
+            "key": "bookingId",
+            "value": "",
+            "type": "default"
+        },
+        {
+            "key": "paymentId",
+            "value": "",
+            "type": "default"
+        }
+    ],
+    "item": [
+        {
+            "name": "Auth",
+            "description": "# Auth\n\nSession lifecycle for an existing account: log in, refresh the token, log out, read the current user. Creating an account is in **User** (it creates the user record).\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `POST` | `/api/auth/login` | public | Exchange email + password for access + refresh tokens (auto-saved). |\n| `POST` | `/api/auth/refresh-token` | valid refresh cookie | Issue a new access token. |\n| `POST` | `/api/auth/logout` | public | Clear the auth cookies. |\n| `GET` | `/api/auth/me` | any logged-in user | Return the authenticated account. |",
+            "item": [
+                {
+                    "name": "Login",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                                    "    pm.collectionVariables.set('refreshToken', res.data.refreshToken);",
+                                    "    const role = res.data.user.role;",
+                                    "    if (role === 'CUSTOMER') pm.collectionVariables.set('customerId', res.data.user.id);",
+                                    "    if (role === 'TECHNICIAN') pm.collectionVariables.set('technicianId', res.data.user.id);",
+                                    "    if (role === 'ADMIN') pm.collectionVariables.set('adminId', res.data.user.id);",
+                                    "    console.log('Saved accessToken/refreshToken for role: ' + role);",
+                                    "}",
+                                    "pm.test('Status code is 200', function () {",
+                                    "    pm.response.to.have.status(200);",
+                                    "});"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"jane.customer@fixmate.dev\",\n  \"password\": \"Secret123!\"\n}\n\n// -- TECHNICIAN login (comment out the block above, uncomment this one) --\n// {\n//   \"email\": \"sam.technician@fixmate.dev\",\n//   \"password\": \"Secret123!\"\n// }\n\n// -- ADMIN login (must already be seeded directly in the DB -- no self-register) --\n// {\n//   \"email\": \"admin@fixmate.dev\",\n//   \"password\": \"Secret123!\"\n// }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/login",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "login"
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public).\n\nActive body: CUSTOMER. To log in as a different role, delete the active JSON block and uncomment the TECHNICIAN or ADMIN block below it (they're valid JSON once uncommented — the `//` lines above/below them are the only thing making them inactive).\n\nSaves `accessToken` + `refreshToken` + the matching id into collection variables automatically, based on the `role` in the response."
+                    }
+                },
+                {
+                    "name": "Refresh Token",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.accessToken) {",
+                                    "    pm.collectionVariables.set('accessToken', res.data.accessToken);",
+                                    "    console.log('Refreshed accessToken saved');",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/refresh-token",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "refresh-token"
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone with a valid `refreshToken` cookie (set automatically by Postman's cookie jar after Login runs in the same session).\n\nIssues a new `accessToken` only — the refresh token itself is not rotated."
+                    }
+                },
+                {
+                    "name": "Logout",
+                    "request": {
+                        "method": "POST",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/logout",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "logout"
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public). Clears the `accessToken`/`refreshToken` cookies server-side."
+                    }
+                },
+                {
+                    "name": "Get Current User (me)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/auth/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "auth",
+                                "me"
+                            ]
+                        },
+                        "description": "**Who can call this:** any authenticated user, any role. Identical to `User > Get My Profile (me)` — kept here too since the assignment spec documents it at this exact path."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "User",
+            "description": "# User\n\nEvery operation on a **user record** — whoever performs it. Self-service (any role), a technician editing their own technician-profile & availability, admin user-management, and the public browsing of technician users. Role is noted per request in `(parentheses)`; it is never a separate folder.\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `POST` | `/api/users/register` | public | Create a CUSTOMER (default) or TECHNICIAN account. |\n| `GET` | `/api/users/me` | any logged-in user | Return own profile. |\n| `PATCH` | `/api/users/update-profile` | any logged-in user | Update own name/phone + bio/photo/address. |\n| `PATCH` | `/api/users/update-password` | any logged-in user | Change own password. |\n| `PUT` | `/api/technician/profile` | technician | Update own technician profile (skills, experience, availability flag). |\n| `PUT` | `/api/technician/availability` | technician | Replace own weekly availability schedule. |\n| `GET` | `/api/technicians` | public | Browse all active technician users. |\n| `GET` | `/api/technicians/:id` | public | Get one technician user with services + reviews. |\n| `GET` | `/api/admin/users` | admin | List every user of any role. |\n| `PATCH` | `/api/admin/users/:id` | admin | Ban / unban a user (immediate). |",
+            "item": [
+                {
+                    "name": "Register (public)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.user) {",
+                                    "    const role = res.data.user.role;",
+                                    "    if (role === 'CUSTOMER') pm.collectionVariables.set('customerId', res.data.user.id);",
+                                    "    if (role === 'TECHNICIAN') pm.collectionVariables.set('technicianId', res.data.user.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Jane Customer\",\n  \"email\": \"jane.customer@fixmate.dev\",\n  \"password\": \"Secret123!\",\n  \"phone\": \"+8801700000000\"\n}\n\n// -- TECHNICIAN register (comment out the block above, uncomment this one) --\n// {\n//   \"name\": \"Sam Technician\",\n//   \"email\": \"sam.technician@fixmate.dev\",\n//   \"password\": \"Secret123!\",\n//   \"phone\": \"+8801700000001\",\n//   \"role\": \"TECHNICIAN\"\n// }\n\n// Note: ADMIN is not a selectable role here on purpose -- nobody should be able\n// to self-register as an admin through a public endpoint. Admin accounts are seeded directly."
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users/register",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "register"
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public).\n\nActive body: CUSTOMER (role omitted -> defaults to CUSTOMER). Uncomment the TECHNICIAN block to register a technician instead — it also auto-creates an empty Technician Profile.\n\nDoes **not** auto-login — run `Auth > Login` afterward to get tokens."
+                    }
+                },
+                {
+                    "name": "Get My Profile (any role)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users/me",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "me"
+                            ]
+                        },
+                        "description": "**Who can call this:** any authenticated user, any role. Returns whichever account's `accessToken` is currently saved in the collection variables."
+                    }
+                },
+                {
+                    "name": "Update My Profile (any role)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"bio\": \"I need my sink fixed\",\n  \"address\": \"Dhaka, BD\",\n  \"phone\": \"+8801700000099\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users/update-profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "update-profile"
+                            ]
+                        },
+                        "description": "**Who can call this:** any authenticated user, any role. All fields optional — `name`/`phone` update the User row, `bio`/`profilePhoto`/`address` update the Profile row."
+                    }
+                },
+                {
+                    "name": "Update My Password (any role)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"oldPassword\": \"Secret123!\",\n  \"newPassword\": \"NewSecret123!\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/users/update-password",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "users",
+                                "update-password"
+                            ]
+                        },
+                        "description": "**Who can call this:** any authenticated user, any role. After running this, `Auth > Login`'s saved password will be stale for this account — log in with `NewSecret123!` afterward, or skip this request during a full run-through."
+                    }
+                },
+                {
+                    "name": "Update Technician Profile (technician)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"skills\": [\"plumbing\", \"pipe fitting\"],\n  \"experienceYears\": 8,\n  \"isAvailable\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/profile",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "profile"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only. All fields optional — send only what changes."
+                    }
+                },
+                {
+                    "name": "Get Availability (technician)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/availability",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "availability"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only.\n\nReturns the logged-in technician's own availability slots, sorted by date then start time. Each time comes back rich: `{ display: \"09:00 AM\", hour: 9, minute: 0, period: \"AM\", time24: \"09:00\" }`."
+                    }
+                },
+                {
+                    "name": "Update Availability (technician)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"slots\": [\n    { \"date\": \"2026-08-15\", \"startTime\": \"09:00 AM\", \"endTime\": \"05:00 PM\" },\n    { \"date\": \"2026-08-16\", \"startTime\": \"10:00 AM\", \"endTime\": \"02:30 PM\" }\n  ]\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/availability",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "availability"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only.\n\nReplaces the technician's ENTIRE availability with the slots you send (not additive). Each slot is a **single calendar day**:\n- `date`: `\"YYYY-MM-DD\"`.\n- `startTime` / `endTime`: **12-hour** `\"hh:mm AM/PM\"` (e.g. `\"09:00 AM\"`, `\"05:30 PM\"`). Malformed values like `\"017:00\"` or `\"13:00 PM\"` are rejected. `endTime` must be after `startTime` on that day.\n\n**Rules enforced:**\n- Past dates are rejected (`400 \"Slot date is in the past\"`, listing the offending slot in readable form).\n- No two slots may overlap on the same date. On conflict → `400 \"Slot overlaps with an existing slot\"` and `errorDetails` names BOTH colliding slots, e.g. `{ \"slot\": \"Aug 15, 2026 09:00 AM–05:00 PM\", \"conflictsWith\": \"Aug 15, 2026 04:00 PM–06:00 PM\" }`.\n- Touching slots (one ends 12:00 PM, next starts 12:00 PM) do NOT conflict.\n- At least one slot is required (an empty array is rejected).\n\nThe response echoes each slot in a rich form: `startTime: { display, hour, minute, period, time24 }` so a frontend can populate dropdowns without re-parsing."
+                    }
+                },
+                {
+                    "name": "Get All Technicians (public)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technicians?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technicians"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "searchTerm",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public). Only returns users with `role: TECHNICIAN` and `activeStatus: ACTIVE`."
+                    }
+                },
+                {
+                    "name": "Get One Technician (public)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technicians/{{technicianId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technicians",
+                                "{{technicianId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public). Includes the technician's active services and every review they've received."
+                    }
+                },
+                {
+                    "name": "Get All Users (admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users?page=1&limit=20",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "20"
+                                },
+                                {
+                                    "key": "role",
+                                    "value": "",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "searchTerm",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** ADMIN only. Returns every user, any role, password always omitted."
+                    }
+                },
+                {
+                    "name": "Ban / Unban User (admin)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"activeStatus\": \"BLOCKED\"\n}\n\n// To unban instead, use:\n// { \"activeStatus\": \"ACTIVE\" }"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/users/{{customerId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "users",
+                                "{{customerId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** ADMIN only. Only toggles `activeStatus` — this is not a general user editor (name/email/role are not editable here, by design).\n\nDefaults to targeting `{{customerId}}` — change the URL's id to ban/unban a technician instead by pasting a different user id.\n\nVerified to take effect **immediately**: a banned user's already-issued access token stops working on their very next request, and they cannot log in again while blocked."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Categories",
+            "description": "# Categories\n\nEvery operation on the **category** resource. Public read; admin create/list. All here regardless of role.\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `GET` | `/api/categories` | public | List all categories (the one customers/technicians browse). |\n| `POST` | `/api/admin/categories` | admin | Create a category; 409 on duplicate name. Saves categoryId. |\n| `GET` | `/api/admin/categories` | admin | Same list under the admin prefix. |",
+            "item": [
+                {
+                    "name": "Get All (public)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/categories?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "categories"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "searchTerm",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public)."
+                    }
+                },
+                {
+                    "name": "Create (admin)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('categoryId', res.data.id);",
+                                    "    console.log('Saved categoryId: ' + res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"name\": \"Plumbing\",\n  \"description\": \"Pipe, sink, and drain repair\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/categories",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "categories"
+                            ]
+                        },
+                        "description": "**Who can call this:** ADMIN only. Fails with 409 if a category with this exact `name` already exists. Saves the new category's id as `categoryId`."
+                    }
+                },
+                {
+                    "name": "Get All (admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/categories",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "categories"
+                            ]
+                        },
+                        "description": "**Who can call this:** ADMIN only. Same data as the public `Categories > Get All` — exists so an admin dashboard doesn't need to hit the public route."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Services",
+            "description": "# Services\n\nEvery operation on the **service** resource. Public read; a technician creates/updates/deletes their own service listings. Role noted per request — not a separate folder.\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `GET` | `/api/services` | public | List active services (filter categoryId, searchTerm). |\n| `GET` | `/api/services/:id` | public | Get one service. |\n| `POST` | `/api/technician/services` | technician | Create a service listing; 404 if category missing. Saves serviceId. |\n| `PATCH` | `/api/technician/services/:id` | technician (owner) | Update own service; 403 if not the owner. |\n| `DELETE` | `/api/technician/services/:id` | technician (owner) | Delete own service (deactivates if it has bookings). |",
+            "item": [
+                {
+                    "name": "Get All (public)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/services?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "services"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "categoryId",
+                                    "value": "{{categoryId}}",
+                                    "disabled": true
+                                },
+                                {
+                                    "key": "searchTerm",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public). Filter by `categoryId`, search by `searchTerm` (matches title/description)."
+                    }
+                },
+                {
+                    "name": "Get One (public)",
+                    "request": {
+                        "method": "GET",
+                        "header": [],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/services/{{serviceId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "services",
+                                "{{serviceId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** anyone (public)."
+                    }
+                },
+                {
+                    "name": "Create (technician)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('serviceId', res.data.id);",
+                                    "    console.log('Saved serviceId: ' + res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Kitchen sink repair\",\n  \"description\": \"Fix leaks, clogs, and faucet issues\",\n  \"price\": 49.99,\n  \"categoryId\": \"{{categoryId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/services",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "services"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only.\n\nCreates a service the technician offers. `categoryId` must reference an existing category (404 otherwise). The service is owned by the logged-in technician. Saves the new id as `serviceId`."
+                    }
+                },
+                {
+                    "name": "Update (technician)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"price\": 59.99,\n  \"isActive\": true\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/services/{{serviceId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "services",
+                                "{{serviceId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only, and only the owner of the service (403 otherwise). All fields optional — send only what changes. Changing `categoryId` re-validates the new category exists."
+                    }
+                },
+                {
+                    "name": "Delete (technician)",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/services/{{serviceId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "services",
+                                "{{serviceId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only, and only the owner (403 otherwise). If the service has no bookings it is hard-deleted. If it has booking history it is **deactivated** (`isActive: false`) instead — so it disappears from public browsing while its bookings keep their record."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Bookings",
+            "description": "# Bookings\n\nEvery operation on the **booking** resource, for every role that touches it. `List Mine (customer)` = the caller's own bookings as a customer; `List Assigned (technician)` = bookings assigned to the caller as technician; `List All (admin)` = every booking platform-wide.\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `POST` | `/api/bookings` | customer | Create a booking; technician derived from the service. Saves bookingId. |\n| `GET` | `/api/bookings` | customer | List the caller's own bookings. |\n| `GET` | `/api/bookings/:id` | customer (owner) | Get one of the caller's own bookings. |\n| `PATCH` | `/api/bookings/:id/cancel` | customer (owner) | Cancel before IN_PROGRESS. |\n| `GET` | `/api/technician/bookings` | technician | List bookings assigned to the caller. |\n| `PATCH` | `/api/technician/bookings/:id` | technician (assigned) | Drive the state machine: accept/decline/start/complete. |\n| `GET` | `/api/admin/bookings` | admin | List every booking platform-wide. |",
+            "item": [
+                {
+                    "name": "Create (customer)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.id) {",
+                                    "    pm.collectionVariables.set('bookingId', res.data.id);",
+                                    "    console.log('Saved bookingId: ' + res.data.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"serviceId\": \"{{serviceId}}\",\n  \"scheduledAt\": \"2026-08-15T10:00:00.000Z\",\n  \"note\": \"Leaking kitchen sink\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/bookings",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "bookings"
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only.\n\n`serviceId` must reference an existing, active Service. The technician is derived automatically from the service — you never send `technicianId`. Saves the new booking's id as `bookingId`."
+                    }
+                },
+                {
+                    "name": "List Mine (customer)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/bookings?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "bookings"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only. Returns only bookings belonging to the logged-in customer."
+                    }
+                },
+                {
+                    "name": "Get One (customer)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/bookings/{{bookingId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "bookings",
+                                "{{bookingId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only, and only the customer who owns this booking (403 otherwise)."
+                    }
+                },
+                {
+                    "name": "Cancel (customer)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/bookings/{{bookingId}}/cancel",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "bookings",
+                                "{{bookingId}}",
+                                "cancel"
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only, and only the owner. Only allowed while status is `REQUESTED`, `ACCEPTED`, or `PAID` — fails with 400 once `IN_PROGRESS` or later, matching the spec's cancellation rule."
+                    }
+                },
+                {
+                    "name": "List Assigned (technician)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/bookings?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "bookings"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only. Returns only bookings assigned to the logged-in technician."
+                    }
+                },
+                {
+                    "name": "Update Status (technician)",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"status\": \"ACCEPTED\"\n}\n\n// This one endpoint drives the whole booking state machine -- swap the\n// \"status\" value depending on where the booking currently is:\n//\n//   current REQUESTED   -> \"ACCEPTED\" or \"DECLINED\"\n//   current PAID         -> \"IN_PROGRESS\"\n//   current IN_PROGRESS  -> \"COMPLETED\"\n//\n// Any other transition (e.g. REQUESTED straight to COMPLETED) is rejected\n// with a 400 that names exactly which transitions ARE legal right now."
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/technician/bookings/{{bookingId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "technician",
+                                "bookings",
+                                "{{bookingId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** TECHNICIAN only, and only the technician assigned to this booking (403 otherwise).\n\nSee the body comment for the full legal-transition table. This single endpoint replaces what would otherwise be four separate accept/decline/start/complete routes."
+                    }
+                },
+                {
+                    "name": "List All (admin)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/admin/bookings?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "admin",
+                                "bookings"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** ADMIN only. Returns every booking in the system regardless of which customer/technician it belongs to."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Payments",
+            "description": "# Payments\n\nEvery operation on the **payment** resource. Paying for an accepted booking via Stripe, plus reading payment records.\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `POST` | `/api/payments/create` | customer (owner) | Open a Stripe checkout for an ACCEPTED booking. Returns checkoutUrl, saves paymentId. |\n| `POST` | `/api/payments/confirm` | stripe (webhook) | Signed webhook Stripe calls after payment; moves booking to PAID. |\n| `GET` | `/api/payments` | customer | List the caller's own payments. |\n| `GET` | `/api/payments/:id` | customer (owner) | Get one payment the caller owns. |",
+            "item": [
+                {
+                    "name": "Create (customer)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res && res.data && res.data.payment) {",
+                                    "    pm.collectionVariables.set('paymentId', res.data.payment.id);",
+                                    "    console.log('Checkout URL: ' + res.data.checkoutUrl);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"bookingId\": \"{{bookingId}}\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/payments/create",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "payments",
+                                "create"
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only, and only the owner of the booking. Booking must be status `ACCEPTED` (a Technician must accept it first via `Technician Self-Service > Update Booking Status`).\n\nReturns a real Stripe test-mode `checkoutUrl` — open it in a browser and pay with card `4242 4242 4242 4242` to complete it."
+                    }
+                },
+                {
+                    "name": "Confirm (stripe webhook)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "stripe-signature",
+                                "value": "PASTE_FROM_STRIPE_CLI"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/payments/confirm",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "payments",
+                                "confirm"
+                            ]
+                        },
+                        "description": "**Who can call this:** Stripe only. This is a webhook endpoint, not a normal request — it verifies a cryptographic signature over the raw body and will reject any hand-typed body. Included for reference only. To actually trigger it: run `npm run stripe:webhook` (starts the Stripe CLI listener) and complete a real payment via the `checkoutUrl` from `Create`."
+                    }
+                },
+                {
+                    "name": "List Mine (customer)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/payments?page=1&limit=10",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "payments"
+                            ],
+                            "query": [
+                                {
+                                    "key": "page",
+                                    "value": "1"
+                                },
+                                {
+                                    "key": "limit",
+                                    "value": "10"
+                                },
+                                {
+                                    "key": "status",
+                                    "value": "",
+                                    "disabled": true
+                                }
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only. Returns only payments on bookings the logged-in customer owns."
+                    }
+                },
+                {
+                    "name": "Get One (customer)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/api/payments/{{paymentId}}",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "payments",
+                                "{{paymentId}}"
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only, and only the owner of the underlying booking."
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Reviews",
+            "description": "# Reviews\n\nEvery operation on the **review** resource. A customer reviews a completed booking; one review per booking.\n\n| Method | Path | Who can call | What it does |\n|---|---|---|---|\n| `POST` | `/api/reviews` | customer (owner) | Leave a 1–5 rating + comment on a COMPLETED booking. 409 on a second review. |",
+            "item": [
+                {
+                    "name": "Create (customer)",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{accessToken}}"
+                            },
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"bookingId\": \"{{bookingId}}\",\n  \"rating\": 5,\n  \"comment\": \"Fixed the leak fast, very professional\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/api/reviews",
+                            "host": [
+                                "{{baseUrl}}"
+                            ],
+                            "path": [
+                                "api",
+                                "reviews"
+                            ]
+                        },
+                        "description": "**Who can call this:** CUSTOMER only, and only the owner of the booking. Booking must be status `COMPLETED`. `rating` must be an integer 1-5. One review per booking (enforced by a unique constraint) — a second attempt returns 409."
+                    }
+                }
+            ]
+        }
+    ]
+}
