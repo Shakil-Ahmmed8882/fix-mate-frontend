@@ -1,6 +1,7 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
+import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,8 +9,9 @@ import { BaseButton } from "@/design-system/button/BaseButton";
 import { ShowIf } from "@/design-system/guard/ShowIf";
 import { emailSchema, passwordSchema } from "@/modules/auth/shared/util/auth.schema";
 import { FormError } from "@/modules/auth/shared/component/FormError";
-import type { AuthRole, AuthSession } from "@/modules/auth/shared/types/auth.types";
-import { useRegisterMutation } from "../services/mutations/auth.service.hooks";
+import { useAuthRedirectTarget } from "@/modules/auth/shared/util/session-redirect.util";
+import type { AuthRole } from "@/modules/auth/shared/types/auth.types";
+import { useRegisterMutation } from "@/modules/auth/shared/services/auth.service.hooks";
 import { RoleSelect } from "./RoleSelect";
 
 const registerSchema = z
@@ -25,11 +27,9 @@ const registerSchema = z
     path: ["confirmPassword"],
   });
 
-interface RegisterFormProps {
-  onSuccess?: (session: AuthSession) => void;
-}
-
-export function RegisterForm({ onSuccess }: RegisterFormProps) {
+export function RegisterForm() {
+  const router = useRouter();
+  const getRedirectTarget = useAuthRedirectTarget();
   const mutation = useRegisterMutation();
 
   const form = useForm({
@@ -43,7 +43,8 @@ export function RegisterForm({ onSuccess }: RegisterFormProps) {
     validators: { onSubmit: registerSchema },
     onSubmit: async ({ value }) => {
       const session = await mutation.mutateAsync({ ...value, role: value.role as AuthRole });
-      onSuccess?.(session);
+      router.push(getRedirectTarget(session));
+      router.refresh();
     },
   });
 

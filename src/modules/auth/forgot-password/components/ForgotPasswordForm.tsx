@@ -8,7 +8,7 @@ import { BaseButton } from "@/design-system/button/BaseButton";
 import { ShowIf } from "@/design-system/guard/ShowIf";
 import { emailSchema } from "@/modules/auth/shared/util/auth.schema";
 import { FormError } from "@/modules/auth/shared/component/FormError";
-import { useForgotPasswordMutation } from "../services/mutations/auth.service.hooks";
+import { useForgotPasswordMutation } from "@/modules/auth/shared/services/auth.service.hooks";
 
 const forgotPasswordSchema = z.object({ email: emailSchema });
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { AuthShell } from "@/modules/auth/shared/layout/AuthShell";
 import { LoginForm } from "./components/LoginForm";
 
@@ -18,7 +19,10 @@ export function LoginHomeLayout() {
         </>
       }
     >
-      <LoginForm />
+      {/* useSearchParams() inside LoginForm requires a Suspense boundary for static prerendering */}
+      <Suspense>
+        <LoginForm />
+      </Suspense>
     </AuthShell>
   );
 }

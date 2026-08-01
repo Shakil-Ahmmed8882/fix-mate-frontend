@@ -4,6 +4,7 @@ import { useForm } from "@tanstack/react-form";
 import { Eye, EyeOff } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,20 +12,23 @@ import { BaseButton } from "@/design-system/button/BaseButton";
 import { ShowIf } from "@/design-system/guard/ShowIf";
 import { emailSchema } from "@/modules/auth/shared/util/auth.schema";
 import { FormError } from "@/modules/auth/shared/component/FormError";
-import { useLoginMutation } from "../services/mutations/auth.service.hooks";
-import type { AuthSession } from "@/modules/auth/shared/types/auth.types";
+import { useAuthRedirectTarget } from "@/modules/auth/shared/util/session-redirect.util";
+import { useLoginMutation } from "@/modules/auth/shared/services/auth.service.hooks";
 
 const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Password is required"),
 });
 
-interface LoginFormProps {
-  onSuccess?: (session: AuthSession) => void;
-}
+const DEMO_ACCOUNTS = [
+  { label: "Demo customer", email: "demo-customer@gmail.com", password: "Ss123456" },
+  { label: "Demo technician", email: "demo-technician@gmail.com", password: "Ss123456" },
+] as const;
 
-export function LoginForm({ onSuccess }: LoginFormProps) {
+export function LoginForm() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const router = useRouter();
+  const getRedirectTarget = useAuthRedirectTarget();
   const mutation = useLoginMutation();
 
   const form = useForm({
@@ -32,9 +36,18 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     validators: { onSubmit: loginSchema },
     onSubmit: async ({ value }) => {
       const session = await mutation.mutateAsync(value);
-      onSuccess?.(session);
+      router.push(getRedirectTarget(session));
+      router.refresh();
     },
   });
+
+  async function handleDemoLogin(account: (typeof DEMO_ACCOUNTS)[number]) {
+    form.setFieldValue("email", account.email);
+    form.setFieldValue("password", account.password);
+    const session = await mutation.mutateAsync({ email: account.email, password: account.password });
+    router.push(getRedirectTarget(session));
+    router.refresh();
+  }
 
   return (
     <form
@@ -122,6 +135,29 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       >
         Sign in
       </BaseButton>
+
+      <div className="flex items-center gap-3 pt-1">
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+          Demo access
+        </span>
+        <div className="h-px flex-1 bg-border" />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        {DEMO_ACCOUNTS.map((account) => (
+          <BaseButton
+            key={account.email}
+            type="button"
+            intent="outline"
+            fullWidth
+            isLoading={mutation.isPending}
+            onClick={() => handleDemoLogin(account)}
+          >
+            Continue as {account.label}
+          </BaseButton>
+        ))}
+      </div>
     </form>
   );
 }

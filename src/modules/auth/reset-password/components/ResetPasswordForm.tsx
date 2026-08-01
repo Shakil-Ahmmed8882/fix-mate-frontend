@@ -8,7 +8,7 @@ import { BaseButton } from "@/design-system/button/BaseButton";
 import { ShowIf } from "@/design-system/guard/ShowIf";
 import { passwordSchema } from "@/modules/auth/shared/util/auth.schema";
 import { FormError } from "@/modules/auth/shared/component/FormError";
-import { useResetPasswordMutation } from "../services/mutations/auth.service.hooks";
+import { useResetPasswordMutation } from "@/modules/auth/shared/services/auth.service.hooks";
 
 const resetPasswordSchema = z
   .object({
