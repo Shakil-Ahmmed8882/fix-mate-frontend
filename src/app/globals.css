@@ -1,8 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
 /* =============================================================================
    1. DESIGN TOKENS
    Single source of truth for color/radius/shadow. Components consume these
@@ -11,35 +9,42 @@
    ========================================================================== */
 
 :root {
-  /* Surface — workshop paper */
-  --background: #f6f3ec;
-  --foreground: #1c1a17;
-  --card: #ffffff;
-  --card-foreground: #1c1a17;
+  /* Surface — single dark appearance, no light mode */
+  --background: #17181c;
+  --foreground: #f4f5f7;
+  --card: #1f2024;
+  --card-foreground: #f4f5f7;
 
-  /* Brand — safety orange */
-  --primary: #e0562b;
+  /* Brand */
+  --primary: #2f6fed;
   --primary-foreground: #ffffff;
 
   /* Neutral */
-  --muted: #ede8dc;
-  --muted-foreground: #6b6459;
-  --border: #dad3c4;
-  --input: #ede8dc;
-  --ring: #1c1a17;
+  --muted: #26272c;
+  --muted-foreground: #9a9ca3;
+  --border: #2a2b30;
+  --input: #26272c;
+  --ring: #f4f5f7;
 
-  /* Status — docket stamps */
-  --success: #2f6b4f;
-  --warning: #e0562b;
-  --danger: #b3261e;
-  --info: #2f5d8a;
+  /* Status */
+  --success: #34a870;
+  --warning: #e0a63a;
+  --danger: #e5564c;
+  --info: #2f6fed;
 
   /* Dashboard shell surfaces — clipboard rail sits a shade off the card */
-  --sidebar: #efe9db;
-  --sidebar-foreground: #1c1a17;
-  --sidebar-border: #dad3c4;
-  --sidebar-accent: #e0562b1a;
-  --topbar: #f6f3ecdd;
+  --sidebar: #1c1d21;
+  --sidebar-foreground: #f4f5f7;
+  --sidebar-border: #2a2b30;
+  --sidebar-accent: #2f6fed1a;
+  --topbar: #17181ccc;
+
+  /* Chart categorical series — validated for adjacent-pair CVD + contrast */
+  --chart-1: #2f6fed;
+  --chart-2: #e0a63a;
+  --chart-3: #34a870;
+  --chart-grid: #2a2b30;
+  --chart-axis: #3a3b40;
 
   /* Radius */
   --radius-card: 0.75rem;
@@ -54,56 +59,6 @@
   --accent-foreground: var(--foreground);
   --destructive: var(--danger);
   --radius: var(--radius-card);
-}
-
-:root[data-theme="dark"] {
-  --background: #17140f;
-  --foreground: #f2ede1;
-  --card: #211d16;
-  --card-foreground: #f2ede1;
-  --muted: #2a251c;
-  --muted-foreground: #a89e8c;
-  --border: #3a3325;
-  --input: #2a251c;
-  --ring: #f2ede1;
-
-  --success: #4c9a70;
-  --warning: #e97a4d;
-  --danger: #d9564c;
-  --info: #5b8fc7;
-  --primary: #e97a4d;
-
-  --sidebar: #1c1811;
-  --sidebar-foreground: #f2ede1;
-  --sidebar-border: #3a3325;
-  --sidebar-accent: #e97a4d26;
-  --topbar: #17140fcc;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="dark"]) {
-    --background: #17140f;
-    --foreground: #f2ede1;
-    --card: #211d16;
-    --card-foreground: #f2ede1;
-    --muted: #2a251c;
-    --muted-foreground: #a89e8c;
-    --border: #3a3325;
-    --input: #2a251c;
-    --ring: #f2ede1;
-
-    --success: #4c9a70;
-    --warning: #e97a4d;
-    --danger: #d9564c;
-    --info: #5b8fc7;
-    --primary: #e97a4d;
-
-    --sidebar: #1c1811;
-    --sidebar-foreground: #f2ede1;
-    --sidebar-border: #3a3325;
-    --sidebar-accent: #e97a4d26;
-    --topbar: #17140fcc;
-  }
 }
 
 /* =============================================================================
@@ -135,6 +90,12 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent: var(--sidebar-accent);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-grid: var(--chart-grid);
+  --color-chart-axis: var(--chart-axis);
   --color-topbar: var(--topbar);
 
   --radius-card: var(--radius-card);
@@ -142,7 +103,7 @@
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-barlow-condensed);
+  --font-display: var(--font-geist-sans);
 
   /* shadcn/ui compatibility aliases */
   --color-popover: var(--popover);
@@ -188,18 +149,18 @@ body {
   font-family: var(--font-display), Arial, Helvetica, sans-serif;
 }
 
-@utility bg-paper-grain {
-  background-image:
-    radial-gradient(circle at 1px 1px, var(--foreground) 1px, transparent 0);
-  background-size: 20px 20px;
-  opacity: 0.035;
-}
-
 @utility ticket-notch {
   mask-image:
     radial-gradient(circle 7px at 0 50%, transparent 98%, black 100%),
     radial-gradient(circle 7px at 100% 50%, transparent 98%, black 100%);
   mask-composite: intersect;
+}
+
+@utility bg-paper-grain {
+  background-image:
+    radial-gradient(circle at 1px 1px, var(--foreground) 1px, transparent 0);
+  background-size: 20px 20px;
+  opacity: 0.035;
 }
 
 /* =============================================================================
@@ -209,20 +170,5 @@ body {
 @keyframes shimmer {
   100% {
     transform: translateX(100%);
-  }
-}
-
-@keyframes stamp-in {
-  0% {
-    opacity: 0;
-    transform: scale(2.2) rotate(-8deg);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(0.94) rotate(-8deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(-8deg);
   }
 }
