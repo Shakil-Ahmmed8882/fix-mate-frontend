@@ -71,9 +71,11 @@ export function MobileNavDrawer({ isOpen, onClose, currentUser }: MobileNavDrawe
             </div>
 
             <nav className="flex flex-col gap-5">
-              {PRIMARY_NAV_LINKS.map((link) => (
-                <NavLink key={link.href} {...link} className="text-base" onNavigate={onClose} />
-              ))}
+              {PRIMARY_NAV_LINKS.filter((link) => !link.hideWhenAuthenticated || !currentUser).map(
+                (link) => (
+                  <NavLink key={link.href} {...link} className="text-base" onNavigate={onClose} />
+                ),
+              )}
             </nav>
 
             <div className="mt-auto flex flex-col gap-3">

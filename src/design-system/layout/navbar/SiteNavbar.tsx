@@ -32,7 +32,7 @@ export async function SiteNavbar() {
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-          {PRIMARY_NAV_LINKS.map((link) => (
+          {PRIMARY_NAV_LINKS.filter((link) => !link.hideWhenAuthenticated || !currentUser).map((link) => (
             <NavLink key={link.href} {...link} />
           ))}
         </nav>
