@@ -3,7 +3,7 @@
 import { MultipageModal } from "@/design-system/modal/multipage-modal/MultipageModal";
 import { useMultipageModalSelector } from "@/design-system/modal/multipage-modal/provider/MultipageModalContext";
 import { Modal_Keys, successErrorModalPages } from "@/design-system/modal/multipage-modal/variations/successError";
-import { BaseButton } from "@/design-system/button/BaseButton";
+import { ConfirmActionModal } from "@/design-system/modal/multipage-modal/variations/confirmAction";
 import { useCancelCustomerBookingMutation } from "@/modules/booking/customer/services/mutations/customer-booking.service.hooks";
 
 interface CancelBookingConfirmModalProps {
@@ -26,7 +26,7 @@ export function CancelBookingConfirmModal({
       initialPageId="confirm"
       overlayDismiss="always"
     >
-      <MultipageModal.Page id="confirm" maxWidth="max-w-[420px]">
+      <MultipageModal.Page id="confirm" maxWidth="max-w-[520px]" hideCloseButton>
         <ConfirmContent bookingId={bookingId} accessToken={accessToken} />
       </MultipageModal.Page>
 
@@ -50,24 +50,14 @@ function ConfirmContent({ bookingId, accessToken }: Omit<CancelBookingConfirmMod
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold tracking-tight text-card-foreground">
-          Cancel this booking?
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          The technician will be notified and this slot will open back up.
-        </p>
-      </div>
-
-      <div className="flex items-center justify-end gap-3">
-        <BaseButton intent="outline" onClick={close} disabled={mutation.isPending}>
-          Keep booking
-        </BaseButton>
-        <BaseButton intent="danger" isLoading={mutation.isPending} onClick={handleConfirm}>
-          Cancel booking
-        </BaseButton>
-      </div>
-    </div>
+    <ConfirmActionModal
+      title="Cancel this booking?"
+      description="The technician will be notified and this slot will open back up."
+      confirmLabel="Cancel booking"
+      cancelLabel="Keep booking"
+      isLoading={mutation.isPending}
+      onConfirm={handleConfirm}
+      onCancel={close}
+    />
   );
 }

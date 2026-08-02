@@ -3,7 +3,7 @@
 import { MultipageModal } from "@/design-system/modal/multipage-modal/MultipageModal";
 import { useMultipageModalSelector } from "@/design-system/modal/multipage-modal/provider/MultipageModalContext";
 import { Modal_Keys, successErrorModalPages } from "@/design-system/modal/multipage-modal/variations/successError";
-import { BaseButton } from "@/design-system/button/BaseButton";
+import { ConfirmActionModal } from "@/design-system/modal/multipage-modal/variations/confirmAction";
 import type { TechnicianAvailabilitySlot } from "@/modules/technician/shared/types/technician.types";
 import { useUpdateAvailabilityMutation } from "../services/mutations/technician-dashboard.service.hooks";
 import { toApiSlot } from "../util/availabilitySlot.util";
@@ -28,7 +28,7 @@ export function DeleteSlotConfirmModal({
       initialPageId="confirm-delete"
       overlayDismiss="always"
     >
-      <MultipageModal.Page id="confirm-delete" maxWidth="max-w-[420px]">
+      <MultipageModal.Page id="confirm-delete" maxWidth="max-w-[520px]">
         {slot && <ConfirmDeleteContent slot={slot} allSlots={allSlots} accessToken={accessToken} />}
       </MultipageModal.Page>
 
@@ -69,25 +69,13 @@ function ConfirmDeleteContent({
   }
 
   return (
-    <div className="flex flex-col gap-5">
-      <div>
-        <h2 className="font-display text-xl font-semibold tracking-tight text-card-foreground">
-          Remove this slot?
-        </h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Customers will no longer be able to request this time. This can&apos;t be undone
-          if it&apos;s the only slot for that day.
-        </p>
-      </div>
-
-      <div className="flex items-center justify-end gap-3">
-        <BaseButton intent="outline" onClick={close} disabled={mutation.isPending}>
-          Cancel
-        </BaseButton>
-        <BaseButton intent="danger" isLoading={mutation.isPending} onClick={handleConfirm}>
-          Remove slot
-        </BaseButton>
-      </div>
-    </div>
+    <ConfirmActionModal
+      title="Remove this slot?"
+      description="Customers will no longer be able to request this time. This can't be undone if it's the only slot for that day."
+      confirmLabel="Remove slot"
+      isLoading={mutation.isPending}
+      onConfirm={handleConfirm}
+      onCancel={close}
+    />
   );
 }
