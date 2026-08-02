@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { BaseButton } from "@/design-system/button/BaseButton";
 import { Calendar } from "@/design-system/date/calendar/Calendar";
 import { TimePicker } from "@/design-system/time/picker/TimePicker";
+import { format24To12 } from "@/design-system/time/util/formatTime";
 import { MultipageModal } from "@/design-system/modal/multipage-modal/MultipageModal";
 import { useMultipageModalSelector } from "@/design-system/modal/multipage-modal/provider/MultipageModalContext";
 import { Modal_Keys, successErrorModalPages } from "@/design-system/modal/multipage-modal/variations/successError";
@@ -22,12 +23,65 @@ export function AddSlotModal({ existingSlots, accessToken }: AddSlotModalProps) 
     <MultipageModal initialPageId="add-slot">
       <OpenAddSlotButton />
 
-      <MultipageModal.Page id="add-slot" maxWidth="max-w-[460px]">
+      <MultipageModal.Page id="add-slot" maxWidth="max-w-[640px]">
         <AddSlotForm existingSlots={existingSlots} accessToken={accessToken} />
+      </MultipageModal.Page>
+
+      <MultipageModal.Page id="select-time" maxWidth="max-w-[640px]" backTitle="Back to date">
+        <SelectTimePage />
       </MultipageModal.Page>
 
       {successErrorModalPages()}
     </MultipageModal>
+  );
+}
+
+interface SelectTimePagePayload {
+  startTime24: string;
+  endTime24: string;
+}
+
+function SelectTimePage() {
+  const { getPayload, goTo } = useMultipageModalSelector();
+  const payload = getPayload("select-time") as SelectTimePagePayload | undefined;
+
+  const [startTime24, setStartTime24] = useState(payload?.startTime24 ?? "09:00");
+  const [endTime24, setEndTime24] = useState(payload?.endTime24 ?? "17:00");
+
+  function handleDone() {
+    goTo("add-slot", { startTime24, endTime24 }, { direction: "backward" });
+  }
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <h2 className="font-display text-xl font-semibold tracking-tight text-card-foreground">
+          Select time range
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Choose the start and end time customers can book you for.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-2 gap-5">
+        <div className="flex flex-col gap-2.5">
+          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            Start time
+          </span>
+          <TimePicker value={startTime24} onChange={setStartTime24} />
+        </div>
+        <div className="flex flex-col gap-2.5">
+          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+            End time
+          </span>
+          <TimePicker value={endTime24} onChange={setEndTime24} />
+        </div>
+      </div>
+
+      <BaseButton fullWidth onClick={handleDone}>
+        Done
+      </BaseButton>
+    </div>
   );
 }
 
@@ -50,10 +104,17 @@ function toDateInputValue(date: Date): string {
 }
 
 function AddSlotForm({ existingSlots, accessToken }: AddSlotModalProps) {
-  const { close, goTo } = useMultipageModalSelector();
+  const { close, goTo, getPayload } = useMultipageModalSelector();
+  const timePayload = getPayload("add-slot") as SelectTimePagePayload | undefined;
+
   const [date, setDate] = useState<Date | null>(null);
-  const [startTime24, setStartTime24] = useState("09:00");
-  const [endTime24, setEndTime24] = useState("17:00");
+  const [startTime24, setStartTime24] = useState(timePayload?.startTime24 ?? "09:00");
+  const [endTime24, setEndTime24] = useState(timePayload?.endTime24 ?? "17:00");
+
+  if (timePayload && (timePayload.startTime24 !== startTime24 || timePayload.endTime24 !== endTime24)) {
+    setStartTime24(timePayload.startTime24);
+    setEndTime24(timePayload.endTime24);
+  }
 
   const mutation = useUpdateAvailabilityMutation();
 
@@ -113,22 +174,25 @@ function AddSlotForm({ existingSlots, accessToken }: AddSlotModalProps) {
         </p>
       </div>
 
-      <Calendar value={date} onChange={setDate} minDate={new Date()} />
+      <Calendar value={date} onChange={setDate} minDate={new Date()} className="max-w-none" />
 
-      <div className="grid grid-cols-2 gap-3">
-        <div className="flex flex-col gap-1.5">
+      <button
+        type="button"
+        onClick={() =>
+          goTo("select-time", { startTime24, endTime24 }, { direction: "forward" })
+        }
+        className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-left transition-colors hover:bg-muted/50"
+      >
+        <div className="flex flex-col gap-1">
           <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Start time
+            Time
           </span>
-          <TimePicker value={startTime24} onChange={setStartTime24} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            End time
+          <span className="text-sm font-medium text-card-foreground">
+            {format24To12(startTime24)} – {format24To12(endTime24)}
           </span>
-          <TimePicker value={endTime24} onChange={setEndTime24} />
         </div>
-      </div>
+        <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+      </button>
 
       <div className="flex items-center justify-end gap-3">
         <BaseButton intent="outline" onClick={close} disabled={mutation.isPending}>
