@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Wrench } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -31,15 +32,18 @@ export function AuthShell({ docketNo, eyebrow, title, description, children, foo
         className="pointer-events-none absolute left-1/2 top-0 h-px w-full max-w-3xl -translate-x-1/2 bg-gradient-to-r from-transparent via-border to-transparent"
       />
 
-      <div className="relative w-full max-w-[440px]">
-        <div className="mb-6 flex items-center justify-center gap-2">
+      <div className="relative w-full max-w-140">
+        <Link
+          href="/"
+          className="mb-8 mt-4 flex items-center justify-center gap-2 transition-opacity hover:opacity-80"
+        >
           <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Wrench className="size-4" aria-hidden="true" />
           </span>
           <span className="font-display text-xl font-semibold tracking-tight text-foreground">
             FixMate
           </span>
-        </div>
+        </Link>
 
         <div className="overflow-hidden rounded-card border border-border bg-card shadow-card">
           <div className="ticket-notch flex items-center justify-between border-b border-dashed border-border px-6 py-3">

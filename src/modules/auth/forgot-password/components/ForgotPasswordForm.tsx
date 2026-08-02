@@ -35,13 +35,13 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
         form.handleSubmit();
       }}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
     >
       <FormError message={mutation.error?.message} />
 
       <form.Field name="email">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor={field.name}>Email</Label>
             <Input
               id={field.name}
@@ -53,6 +53,7 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
               aria-invalid={field.state.meta.errors.length > 0}
+              className="h-12 py-3"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>
@@ -61,7 +62,14 @@ export function ForgotPasswordForm({ onSuccess }: ForgotPasswordFormProps) {
         )}
       </form.Field>
 
-      <BaseButton type="submit" fullWidth isLoading={mutation.isPending} className="mt-2">
+      <BaseButton
+        type="submit"
+        fullWidth
+        shape="round"
+        size="lg"
+        isLoading={mutation.isPending}
+        className="mt-2"
+      >
         Send reset link
       </BaseButton>
     </form>

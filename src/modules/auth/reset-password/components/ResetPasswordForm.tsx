@@ -44,13 +44,13 @@ export function ResetPasswordForm({ token, onSuccess }: ResetPasswordFormProps) 
         form.handleSubmit();
       }}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
     >
       <FormError message={mutation.error?.message} />
 
       <form.Field name="password">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor={field.name}>New password</Label>
             <Input
               id={field.name}
@@ -62,6 +62,7 @@ export function ResetPasswordForm({ token, onSuccess }: ResetPasswordFormProps) 
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
               aria-invalid={field.state.meta.errors.length > 0}
+              className="h-12 py-3"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>
@@ -72,7 +73,7 @@ export function ResetPasswordForm({ token, onSuccess }: ResetPasswordFormProps) 
 
       <form.Field name="confirmPassword">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor={field.name}>Confirm new password</Label>
             <Input
               id={field.name}
@@ -84,6 +85,7 @@ export function ResetPasswordForm({ token, onSuccess }: ResetPasswordFormProps) 
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
               aria-invalid={field.state.meta.errors.length > 0}
+              className="h-12 py-3"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>
@@ -92,7 +94,14 @@ export function ResetPasswordForm({ token, onSuccess }: ResetPasswordFormProps) 
         )}
       </form.Field>
 
-      <BaseButton type="submit" fullWidth isLoading={mutation.isPending} className="mt-2">
+      <BaseButton
+        type="submit"
+        fullWidth
+        shape="round"
+        size="lg"
+        isLoading={mutation.isPending}
+        className="mt-2"
+      >
         Reset password
       </BaseButton>
     </form>

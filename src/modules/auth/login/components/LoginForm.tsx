@@ -23,6 +23,7 @@ const loginSchema = z.object({
 const DEMO_ACCOUNTS = [
   { label: "Demo customer", email: "demo-customer@gmail.com", password: "Ss123456" },
   { label: "Demo technician", email: "demo-technician@gmail.com", password: "Ss123456" },
+  { label: "Demo admin", email: "admin@gmail.com", password: "123456" },
 ] as const;
 
 export function LoginForm() {
@@ -56,13 +57,13 @@ export function LoginForm() {
         form.handleSubmit();
       }}
       noValidate
-      className="flex flex-col gap-5"
+      className="flex flex-col gap-6"
     >
       <FormError message={mutation.error?.message} />
 
       <form.Field name="email">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <Label htmlFor={field.name}>Email</Label>
             <Input
               id={field.name}
@@ -74,6 +75,7 @@ export function LoginForm() {
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
               aria-invalid={field.state.meta.errors.length > 0}
+              className="h-12 py-3"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>
@@ -84,7 +86,7 @@ export function LoginForm() {
 
       <form.Field name="password">
         {(field) => (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <Label htmlFor={field.name}>Password</Label>
               <Link
@@ -105,7 +107,7 @@ export function LoginForm() {
                 onBlur={field.handleBlur}
                 onChange={(event) => field.handleChange(event.target.value)}
                 aria-invalid={field.state.meta.errors.length > 0}
-                className="pr-9"
+                className="h-12 py-3 pr-9"
               />
               <button
                 type="button"
@@ -130,6 +132,8 @@ export function LoginForm() {
       <BaseButton
         type="submit"
         fullWidth
+        shape="round"
+        size="lg"
         isLoading={mutation.isPending}
         className="mt-2"
       >
@@ -144,12 +148,14 @@ export function LoginForm() {
         <div className="h-px flex-1 bg-border" />
       </div>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         {DEMO_ACCOUNTS.map((account) => (
           <BaseButton
             key={account.email}
             type="button"
-            intent="outline"
+            intent="secondary"
+            shape="round"
+            size="lg"
             fullWidth
             isLoading={mutation.isPending}
             onClick={() => handleDemoLogin(account)}

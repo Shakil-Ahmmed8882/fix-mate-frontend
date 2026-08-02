@@ -56,7 +56,7 @@ function SelectPositioner({
       <SelectPrimitive.Positioner
         data-slot="select-positioner"
         sideOffset={sideOffset}
-        className={cn("z-50 outline-none", className)}
+        className={cn("z-[1000000] outline-none", className)}
         {...props}
       />
     </SelectPrimitive.Portal>
