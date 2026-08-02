@@ -192,6 +192,7 @@ function ServiceForm({ service, accessToken }: Omit<ServiceFormModalProps, "trig
               <Select
                 value={field.state.value || null}
                 onValueChange={(value) => field.handleChange(value ?? "")}
+                items={categories.map((category) => ({ value: category.id, label: category.name }))}
               >
                 <SelectTrigger id={field.name} aria-invalid={field.state.meta.errors.length > 0}>
                   <SelectValue placeholder="Select a category" />
