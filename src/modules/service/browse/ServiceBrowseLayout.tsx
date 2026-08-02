@@ -11,21 +11,8 @@ export function ServiceBrowseLayout() {
   const [categoryId, setCategoryId] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [page, setPage] = useState(1);
 
   const debouncedSearch = useDebounce(search, 400);
-
-  const [appliedFilters, setAppliedFilters] = useState({
-    search: debouncedSearch,
-    categoryId,
-  });
-  const filtersChanged =
-    appliedFilters.search !== debouncedSearch || appliedFilters.categoryId !== categoryId;
-
-  if (filtersChanged) {
-    setAppliedFilters({ search: debouncedSearch, categoryId });
-    setPage(1);
-  }
 
   return (
     <div className="mx-auto flex max-w-360 flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
@@ -57,8 +44,6 @@ export function ServiceBrowseLayout() {
         categoryId={categoryId}
         minPrice={minPrice}
         maxPrice={maxPrice}
-        page={page}
-        onPageChange={setPage}
       />
     </div>
   );

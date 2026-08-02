@@ -3,39 +3,29 @@
 import { SectionErrorBoundary } from "@/design-system/layout/wrapper/error/SectionErrorBoundary";
 import { CustomSuspense } from "@/design-system/layout/wrapper/CustomSuspense";
 import { NoResultFoundWrapper } from "@/design-system/placeholder/no-result-found-wrapper/NoResultFoundWrapper";
-import { Pagination } from "@/design-system/pagination/offset/Pagination";
+import { InfiniteScrollProvider } from "@/design-system/pagination/infinite-scroll/provider/InfiniteScrollProvider";
+import { InfiniteScrollRenderer } from "@/design-system/pagination/infinite-scroll/ui/InfiniteScrollRenderer";
 import { ServiceCard } from "../components/ServiceCard";
 import { ServiceCardSkeleton } from "../components/ServiceCardSkeleton";
 import { useServiceListQuery } from "../services/queries/service.service.hooks";
 
-const PAGE_SIZE = 3;
+const PAGE_SIZE = 6;
 
 interface ServiceGridSectionProps {
   search: string;
   categoryId: string;
   minPrice: string;
   maxPrice: string;
-  page: number;
-  onPageChange: (page: number) => void;
 }
 
-export function ServiceGridSection({
-  search,
-  categoryId,
-  minPrice,
-  maxPrice,
-  page,
-  onPageChange,
-}: ServiceGridSectionProps) {
+export function ServiceGridSection({ search, categoryId, minPrice, maxPrice }: ServiceGridSectionProps) {
   const query = useServiceListQuery({
-    page,
     limit: PAGE_SIZE,
     categoryId,
     searchTerm: search,
   });
 
-  const allServices = query.data?.data ?? [];
-  const totalPages = query.data?.meta.totalPage ?? 1;
+  const allServices = query.data?.pages.flatMap((page) => page.data) ?? [];
 
   const min = minPrice ? Number(minPrice) : undefined;
   const max = maxPrice ? Number(maxPrice) : undefined;
@@ -52,7 +42,7 @@ export function ServiceGridSection({
 
   return (
     <SectionErrorBoundary sectionName="Service Grid">
-      <CustomSuspense isLoading={query.isFetching} fallback={<ServiceCardSkeleton length={PAGE_SIZE} />}>
+      <CustomSuspense isLoading={query.isPending} fallback={<ServiceCardSkeleton length={PAGE_SIZE} />}>
         {query.error ? (
           <NoResultFoundWrapper
             data={[]}
@@ -68,15 +58,15 @@ export function ServiceGridSection({
             title="No services found"
             message={hasPriceFilter ? "No results in this price range on the current page." : undefined}
           >
-            <div className="flex flex-col gap-6">
-              <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {services.map((service) => (
-                  <ServiceCard key={service.id} service={service} />
-                ))}
-              </ul>
-
-              <Pagination currentPage={page} totalPages={totalPages} onPageChange={onPageChange} />
-            </div>
+            <InfiniteScrollProvider query={query}>
+              <InfiniteScrollRenderer paginationSkeleton={<ServiceCardSkeleton length={3} />}>
+                <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {services.map((service) => (
+                    <ServiceCard key={service.id} service={service} />
+                  ))}
+                </ul>
+              </InfiniteScrollRenderer>
+            </InfiniteScrollProvider>
           </NoResultFoundWrapper>
         )}
       </CustomSuspense>
