@@ -20,7 +20,7 @@ export function ChartCard({ title, action, children, className }: ChartCardProps
           <button
             type="button"
             aria-label={`More options for ${title}`}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-card-foreground"
+            className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-card-foreground"
           >
             <MoreHorizontal className="size-4" aria-hidden="true" />
           </button>

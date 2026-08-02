@@ -28,7 +28,7 @@ export function Calendar({ value, onChange, minDate, maxDate, className }: Calen
   const today = stripTime(new Date());
 
   return (
-    <div className={cn("w-full max-w-[320px] rounded-xl bg-card p-3", className)}>
+    <div className={cn("w-full rounded-xl bg-card p-3", className)}>
       {/* Month navigation */}
       <div className="mb-2 flex items-center justify-between">
         <MonthNavButton
@@ -78,11 +78,11 @@ export function Calendar({ value, onChange, minDate, maxDate, className }: Calen
               disabled={isDisabled}
               onClick={() => onChange?.(day)}
               className={cn(
-                "aspect-square rounded-md text-sm transition-colors",
-                "disabled:pointer-events-none disabled:opacity-30",
+                "aspect-square cursor-pointer rounded-md text-sm transition-colors",
+                "disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-30",
                 isSelected
                   ? "bg-primary font-semibold text-primary-foreground"
-                  : "cursor-pointer text-foreground hover:bg-muted",
+                  : "text-foreground hover:bg-muted",
                 !isSelected && isToday && "ring-1 ring-ring/40",
               )}
             >

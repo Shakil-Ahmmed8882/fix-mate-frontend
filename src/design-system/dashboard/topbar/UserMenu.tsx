@@ -49,7 +49,7 @@ export function UserMenu({ user, onSignOut, dashboardHref }: UserMenuProps) {
         aria-haspopup="menu"
         aria-expanded={isOpen}
         aria-label="Open account menu"
-        className="flex items-center gap-2 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        className="flex cursor-pointer items-center gap-2 rounded-full transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <BaseAvatar name={user.name} src={user.avatarUrl} size="sm" />
       </button>
@@ -73,13 +73,13 @@ export function UserMenu({ user, onSignOut, dashboardHref }: UserMenuProps) {
             </div>
           </div>
 
-          <div className="flex flex-col p-1.5">
+          <div className="flex flex-col gap-1 p-2">
             {dashboardHref && (
               <Link
                 href={dashboardHref}
                 role="menuitem"
                 onClick={() => setIsOpen(false)}
-                className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-card-foreground transition-colors hover:bg-muted"
+                className="flex items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm text-card-foreground transition-colors hover:bg-muted"
               >
                 <LayoutDashboard className="size-4" aria-hidden="true" />
                 Go to dashboard
@@ -89,7 +89,7 @@ export function UserMenu({ user, onSignOut, dashboardHref }: UserMenuProps) {
             <button
               type="button"
               role="menuitem"
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-card-foreground transition-colors hover:bg-muted"
+              className="flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm text-card-foreground transition-colors hover:bg-muted"
             >
               <UserIcon className="size-4" aria-hidden="true" />
               View profile
@@ -99,7 +99,7 @@ export function UserMenu({ user, onSignOut, dashboardHref }: UserMenuProps) {
               type="button"
               role="menuitem"
               onClick={onSignOut}
-              className="flex items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-danger transition-colors hover:bg-danger/10"
+              className="flex cursor-pointer items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm text-danger transition-colors hover:bg-danger/10"
             >
               <LogOut className="size-4" aria-hidden="true" />
               Sign out

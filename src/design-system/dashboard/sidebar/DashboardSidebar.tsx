@@ -103,7 +103,7 @@ export function DashboardSidebar<Role extends string>(props: DashboardSidebarPro
             onClick={toggleCollapsed}
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             className={cn(
-              "flex w-full items-center justify-center gap-2 rounded-md py-2 text-sm font-medium text-sidebar-foreground/70",
+              "flex w-full cursor-pointer items-center justify-center gap-2 rounded-md py-2 text-sm font-medium text-sidebar-foreground/70",
               "transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground",
             )}
           >

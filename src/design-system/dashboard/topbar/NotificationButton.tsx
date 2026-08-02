@@ -14,7 +14,7 @@ export function NotificationButton({ count = 0 }: NotificationButtonProps) {
     <button
       type="button"
       aria-label={hasUnread ? `${count} unread notifications` : "Notifications"}
-      className="relative inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+      className="relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       <Bell className="size-4" aria-hidden="true" />
       {hasUnread && (

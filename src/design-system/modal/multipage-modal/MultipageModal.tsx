@@ -138,7 +138,7 @@ function Root(props: RootProps) {
 															type="button"
 															onClick={close}
 															aria-label="Close"
-															className="absolute right-3 top-2.5 z-10 cursor-pointer"
+															className="absolute right-3 top-2.5 text-danger z-10 cursor-pointer"
 														>
 															<XCircle className="size-6.5 " aria-hidden="true" />
 														</button>
