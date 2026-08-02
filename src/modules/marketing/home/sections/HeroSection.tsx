@@ -1,7 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, Wrench } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { baseButtonVariants } from "@/design-system/button/button.variants";
+import { BaseImage } from "@/design-system/image/BaseImage";
 import { cn } from "@/lib/utils";
+
+const HERO_IMAGE_SRC =
+  "https://images.stockcake.com/public/c/9/f/c9fffbaf-62cf-40ec-bf67-61f8d008f165_large/power-line-hero-stockcake.jpg";
 
 const HERO_STATS = [
   { value: "6", label: "Service categories" },
@@ -46,11 +50,12 @@ export function HeroSection() {
             className="absolute -right-4 -bottom-4 h-full w-full rounded-card border border-border bg-muted"
             aria-hidden="true"
           />
-          <div className="relative flex aspect-4/5 w-full items-center justify-center overflow-hidden rounded-card border border-border bg-card">
-            <span className="flex size-24 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Wrench className="size-10" aria-hidden="true" />
-            </span>
-          </div>
+          <BaseImage
+            src={HERO_IMAGE_SRC}
+            alt="A technician's line of work FixMate helps customers book."
+            className="relative aspect-4/5 w-full overflow-hidden rounded-card border border-border"
+            sizes="(min-width: 1024px) 40vw, 0px"
+          />
         </div>
       </div>
     </section>
