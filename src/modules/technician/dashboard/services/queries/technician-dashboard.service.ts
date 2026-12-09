@@ -8,17 +8,12 @@ export async function getOwnTechnicianProfile(technicianId: string): Promise<Tec
   return apiClient.get<TechnicianDetail>(`/api/technicians/${technicianId}`);
 }
 
-export async function getOwnServices(
-  technicianId: string,
-  accessToken: string,
-): Promise<PaginatedResult<Service[]>> {
+export async function getOwnServices(technicianId: string): Promise<PaginatedResult<Service[]>> {
   const query = new URLSearchParams();
   query.set("page", "1");
   query.set("limit", "50");
 
-  const result = await apiClient.getPaginated<Service[]>(`/api/services?${query.toString()}`, {
-    token: accessToken,
-  });
+  const result = await apiClient.getPaginated<Service[]>(`/api/services?${query.toString()}`);
 
   // The public services endpoint has no `technicianId` filter — it's filtered
   // to this technician's own listings here instead.

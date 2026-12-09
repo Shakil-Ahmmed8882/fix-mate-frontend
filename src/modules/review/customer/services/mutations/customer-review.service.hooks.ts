@@ -8,7 +8,6 @@ interface CreateReviewInput {
   bookingId: string;
   rating: number;
   comment: string;
-  accessToken: string;
 }
 
 export function useCreateReviewMutation() {
@@ -16,10 +15,7 @@ export function useCreateReviewMutation() {
 
   return useMutation({
     mutationFn: (input: CreateReviewInput) =>
-      createReview(
-        { bookingId: input.bookingId, rating: input.rating, comment: input.comment },
-        input.accessToken,
-      ),
+      createReview({ bookingId: input.bookingId, rating: input.rating, comment: input.comment }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.MY_BOOKING_LIST] });
       queryClient.invalidateQueries({ queryKey: [API_KEYS.MY_BOOKING_DETAIL] });

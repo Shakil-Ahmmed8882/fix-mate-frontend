@@ -30,8 +30,7 @@ export function useUpdateUserProfileMutation() {
   const invalidateOwnProfile = useInvalidateOwnProfile();
 
   return useMutation({
-    mutationFn: (input: { payload: UpdateUserProfilePayload; accessToken: string }) =>
-      updateUserProfile(input.payload, input.accessToken),
+    mutationFn: (input: { payload: UpdateUserProfilePayload }) => updateUserProfile(input.payload),
     onSuccess: invalidateOwnProfile,
   });
 }
@@ -43,8 +42,8 @@ export function useUpdateTechnicianProfileMutation() {
   const invalidateOwnProfile = useInvalidateOwnProfile();
 
   return useMutation({
-    mutationFn: (input: { payload: UpdateTechnicianProfilePayload; accessToken: string }) =>
-      updateTechnicianProfile(input.payload, input.accessToken),
+    mutationFn: (input: { payload: UpdateTechnicianProfilePayload }) =>
+      updateTechnicianProfile(input.payload),
     onSuccess: invalidateOwnProfile,
   });
 }
@@ -56,8 +55,8 @@ export function useUpdateAvailabilityMutation() {
   const invalidateOwnProfile = useInvalidateOwnProfile();
 
   return useMutation({
-    mutationFn: (input: { slots: AvailabilitySlotInput[]; accessToken: string }) =>
-      updateAvailability({ slots: input.slots }, input.accessToken),
+    mutationFn: (input: { slots: AvailabilitySlotInput[] }) =>
+      updateAvailability({ slots: input.slots }),
     onSuccess: invalidateOwnProfile,
   });
 }
@@ -69,8 +68,8 @@ export function useCreateTechnicianServiceMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { payload: TechnicianServicePayload; accessToken: string }) =>
-      createTechnicianService(input.payload, input.accessToken),
+    mutationFn: (input: { payload: TechnicianServicePayload }) =>
+      createTechnicianService(input.payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.OWN_SERVICE_LIST] });
     },
@@ -84,11 +83,8 @@ export function useUpdateTechnicianServiceMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: {
-      serviceId: string;
-      payload: UpdateTechnicianServicePayload;
-      accessToken: string;
-    }) => updateTechnicianService(input.serviceId, input.payload, input.accessToken),
+    mutationFn: (input: { serviceId: string; payload: UpdateTechnicianServicePayload }) =>
+      updateTechnicianService(input.serviceId, input.payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.OWN_SERVICE_LIST] });
     },
@@ -102,8 +98,7 @@ export function useDeleteTechnicianServiceMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { serviceId: string; accessToken: string }) =>
-      deleteTechnicianService(input.serviceId, input.accessToken),
+    mutationFn: (input: { serviceId: string }) => deleteTechnicianService(input.serviceId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.OWN_SERVICE_LIST] });
     },

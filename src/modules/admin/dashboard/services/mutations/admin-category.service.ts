@@ -10,7 +10,6 @@ export interface CreateAdminCategoryPayload {
 
 export async function createAdminCategory(
   payload: CreateAdminCategoryPayload,
-  accessToken: string,
 ): Promise<Category> {
-  return apiClient.post<Category>("/api/admin/categories", payload, { token: accessToken });
+  return apiClient.post<Category>("/api/admin/categories", payload);
 }

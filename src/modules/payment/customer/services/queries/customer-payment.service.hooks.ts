@@ -7,7 +7,6 @@ import { getCustomerPaymentById, getCustomerPayments } from "./customer-payment.
 interface UseCustomerPaymentListQueryInput {
   page: number;
   limit: number;
-  accessToken: string | null;
 }
 
 export function useCustomerPaymentListQuery(input: UseCustomerPaymentListQueryInput) {
@@ -15,16 +14,15 @@ export function useCustomerPaymentListQuery(input: UseCustomerPaymentListQueryIn
 
   return useQuery({
     queryKey: [API_KEYS.MY_PAYMENT_LIST, params],
-    queryFn: () => getCustomerPayments(params, input.accessToken as string),
-    enabled: Boolean(input.accessToken),
+    queryFn: () => getCustomerPayments(params),
     placeholderData: (previous) => previous,
   });
 }
 
-export function useCustomerPaymentDetailQuery(paymentId: string, accessToken: string | null) {
+export function useCustomerPaymentDetailQuery(paymentId: string) {
   return useQuery({
     queryKey: [API_KEYS.MY_PAYMENT_DETAIL, paymentId],
-    queryFn: () => getCustomerPaymentById(paymentId, accessToken as string),
-    enabled: Boolean(accessToken) && Boolean(paymentId),
+    queryFn: () => getCustomerPaymentById(paymentId),
+    enabled: Boolean(paymentId),
   });
 }

@@ -14,7 +14,6 @@ export interface TechnicianBookingListParams {
 
 export async function getTechnicianBookings(
   params: TechnicianBookingListParams,
-  accessToken: string,
 ): Promise<PaginatedResult<TechnicianBookingListItem[]>> {
   const query = new URLSearchParams();
   query.set("page", String(params.page));
@@ -23,6 +22,5 @@ export async function getTechnicianBookings(
 
   return apiClient.getPaginated<TechnicianBookingListItem[]>(
     `/api/technician/bookings?${query.toString()}`,
-    { token: accessToken },
   );
 }

@@ -9,7 +9,6 @@ interface UseCustomerBookingListQueryInput {
   page: number;
   limit: number;
   status?: BookingStatus | "ALL";
-  accessToken: string | null;
 }
 
 export function useCustomerBookingListQuery(input: UseCustomerBookingListQueryInput) {
@@ -21,16 +20,15 @@ export function useCustomerBookingListQuery(input: UseCustomerBookingListQueryIn
 
   return useQuery({
     queryKey: [API_KEYS.MY_BOOKING_LIST, params],
-    queryFn: () => getCustomerBookings(params, input.accessToken as string),
-    enabled: Boolean(input.accessToken),
+    queryFn: () => getCustomerBookings(params),
     placeholderData: (previousData) => previousData,
   });
 }
 
-export function useCustomerBookingDetailQuery(bookingId: string, accessToken: string | null) {
+export function useCustomerBookingDetailQuery(bookingId: string) {
   return useQuery({
     queryKey: [API_KEYS.MY_BOOKING_DETAIL, bookingId],
-    queryFn: () => getCustomerBookingById(bookingId, accessToken as string),
-    enabled: Boolean(accessToken) && Boolean(bookingId),
+    queryFn: () => getCustomerBookingById(bookingId),
+    enabled: Boolean(bookingId),
   });
 }

@@ -1,3 +1,5 @@
+import { getCurrentSession } from "@/modules/auth/shared/services/session.actions";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 export interface PaginationMeta {
@@ -25,30 +27,29 @@ export interface PaginatedResult<T> {
   meta: PaginationMeta;
 }
 
-export class ApiError extends Error {
-  readonly status: number;
-  readonly errorDetails?: unknown;
-
-  constructor(message: string, status: number, errorDetails?: unknown) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.errorDetails = errorDetails;
-  }
-}
-
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
   body?: unknown;
+  /** Override the auto-resolved session token — e.g. auth flows made before a session exists. */
   token?: string;
+  /** Skip auto-attaching the session token — e.g. login/register. */
+  skipAuth?: boolean;
   signal?: AbortSignal;
+}
+
+async function resolveToken(options: RequestOptions): Promise<string | undefined> {
+  if (options.skipAuth) return undefined;
+  if (options.token) return options.token;
+  const session = await getCurrentSession();
+  return session?.accessToken;
 }
 
 async function requestEnvelope<T>(
   path: string,
   options: RequestOptions = {},
 ): Promise<ApiSuccessShape<T>> {
-  const { method = "GET", body, token, signal } = options;
+  const { method = "GET", body, signal } = options;
+  const token = await resolveToken(options);
 
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -67,8 +68,7 @@ async function requestEnvelope<T>(
 
   if (!response.ok || !payload || payload.success === false) {
     const message = payload?.message ?? "Something went wrong. Please try again.";
-    const errorDetails = payload && "errorDetails" in payload ? payload.errorDetails : undefined;
-    throw new ApiError(message, response.status, errorDetails);
+    throw new Error(message);
   }
 
   return payload;

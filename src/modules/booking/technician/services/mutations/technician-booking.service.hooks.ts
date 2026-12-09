@@ -8,7 +8,6 @@ import { updateTechnicianBookingStatus } from "./technician-booking.service";
 interface UpdateTechnicianBookingStatusInput {
   bookingId: string;
   status: TechnicianBookingActionableStatus;
-  accessToken: string;
 }
 
 export function useUpdateTechnicianBookingStatusMutation() {
@@ -16,11 +15,7 @@ export function useUpdateTechnicianBookingStatusMutation() {
 
   return useMutation({
     mutationFn: (input: UpdateTechnicianBookingStatusInput) =>
-      updateTechnicianBookingStatus(
-        input.bookingId,
-        { status: input.status },
-        input.accessToken,
-      ),
+      updateTechnicianBookingStatus(input.bookingId, { status: input.status }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.TECHNICIAN_BOOKING_LIST] });
     },

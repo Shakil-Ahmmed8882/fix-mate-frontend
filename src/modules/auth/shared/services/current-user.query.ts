@@ -15,7 +15,7 @@ export async function getCurrentUserProfile(): Promise<CurrentUser | null> {
   if (!session) return null;
 
   try {
-    const { user } = await getCurrentUser(session.accessToken);
+    const { user } = await getCurrentUser();
     return user;
   } catch {
     return null;

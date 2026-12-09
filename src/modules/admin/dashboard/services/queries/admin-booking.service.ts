@@ -16,10 +16,8 @@ export interface AdminBookingListItem extends Booking {
 
 export async function getAdminBookings(
   params: { page: number; limit: number },
-  accessToken: string,
 ): Promise<PaginatedResult<AdminBookingListItem[]>> {
   return apiClient.getPaginated<AdminBookingListItem[]>(
     `/api/admin/bookings?page=${params.page}&limit=${params.limit}`,
-    { token: accessToken },
   );
 }

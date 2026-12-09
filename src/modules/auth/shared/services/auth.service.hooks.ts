@@ -99,14 +99,13 @@ export function useResetPasswordMutation() {
 // ============================================================
 // USE MY PROFILE QUERY: fetches the logged-in account's full profile
 // ============================================================
-export function useMyProfileQuery(accessToken: string | null) {
+export function useMyProfileQuery() {
   return useQuery({
     queryKey: [API_KEYS.MY_PROFILE],
     queryFn: async () => {
-      const { user } = await getCurrentUser(accessToken as string);
+      const { user } = await getCurrentUser();
       return user;
     },
-    enabled: Boolean(accessToken),
   });
 }
 
@@ -117,8 +116,7 @@ export function useUpdateMyProfileMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: { payload: UpdateUserProfilePayload; accessToken: string }) =>
-      updateUserProfile(input.payload, input.accessToken),
+    mutationFn: (payload: UpdateUserProfilePayload) => updateUserProfile(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.MY_PROFILE] });
     },
@@ -130,8 +128,7 @@ export function useUpdateMyProfileMutation() {
 // ============================================================
 export function useUpdateMyPasswordMutation() {
   return useMutation({
-    mutationFn: (input: UpdateUserPasswordPayload & { accessToken: string }) =>
-      updateUserPassword({ oldPassword: input.oldPassword, newPassword: input.newPassword }, input.accessToken),
+    mutationFn: (input: UpdateUserPasswordPayload) => updateUserPassword(input),
   });
 }
 

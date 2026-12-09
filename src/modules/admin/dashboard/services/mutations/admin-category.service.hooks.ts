@@ -7,7 +7,6 @@ import { createAdminCategory } from "./admin-category.service";
 interface CreateAdminCategoryInput {
   name: string;
   description: string;
-  accessToken: string;
 }
 
 export function useCreateAdminCategoryMutation() {
@@ -15,7 +14,7 @@ export function useCreateAdminCategoryMutation() {
 
   return useMutation({
     mutationFn: (input: CreateAdminCategoryInput) =>
-      createAdminCategory({ name: input.name, description: input.description }, input.accessToken),
+      createAdminCategory({ name: input.name, description: input.description }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.ADMIN_CATEGORY_LIST] });
       queryClient.invalidateQueries({ queryKey: [API_KEYS.CATEGORY_LIST] });

@@ -8,7 +8,6 @@ interface UseAdminUserListQueryInput {
   page: number;
   limit: number;
   searchTerm?: string;
-  accessToken: string | null;
 }
 
 export function useAdminUserListQuery(input: UseAdminUserListQueryInput) {
@@ -20,8 +19,7 @@ export function useAdminUserListQuery(input: UseAdminUserListQueryInput) {
 
   return useQuery({
     queryKey: [API_KEYS.ADMIN_USER_LIST, params],
-    queryFn: () => getAdminUsers(params, input.accessToken as string),
-    enabled: Boolean(input.accessToken),
+    queryFn: () => getAdminUsers(params),
     placeholderData: (previous) => previous,
   });
 }

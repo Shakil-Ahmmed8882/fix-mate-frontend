@@ -9,9 +9,6 @@ import type {
 export async function updateAdminUserStatus(
   userId: string,
   payload: UpdateAdminUserStatusPayload,
-  accessToken: string,
 ): Promise<AdminUser> {
-  return apiClient.patch<AdminUser>(`/api/admin/users/${userId}`, payload, {
-    token: accessToken,
-  });
+  return apiClient.patch<AdminUser>(`/api/admin/users/${userId}`, payload);
 }

@@ -7,7 +7,6 @@ import { getAdminBookings } from "./admin-booking.service";
 interface UseAdminBookingListQueryInput {
   page: number;
   limit: number;
-  accessToken: string | null;
 }
 
 export function useAdminBookingListQuery(input: UseAdminBookingListQueryInput) {
@@ -15,8 +14,7 @@ export function useAdminBookingListQuery(input: UseAdminBookingListQueryInput) {
 
   return useQuery({
     queryKey: [API_KEYS.ADMIN_BOOKING_LIST, params],
-    queryFn: () => getAdminBookings(params, input.accessToken as string),
-    enabled: Boolean(input.accessToken),
+    queryFn: () => getAdminBookings(params),
     placeholderData: (previous) => previous,
   });
 }
@@ -27,11 +25,10 @@ const ANALYTICS_SAMPLE_SIZE = 200;
  * No dedicated analytics endpoint exists — Overview derives its stats/charts
  * from this larger sample of real bookings instead of a second, smaller list call.
  */
-export function useAdminBookingAnalyticsQuery(accessToken: string | null) {
+export function useAdminBookingAnalyticsQuery() {
   return useQuery({
     queryKey: [API_KEYS.ADMIN_BOOKING_ANALYTICS],
-    queryFn: () => getAdminBookings({ page: 1, limit: ANALYTICS_SAMPLE_SIZE }, accessToken as string),
-    enabled: Boolean(accessToken),
+    queryFn: () => getAdminBookings({ page: 1, limit: ANALYTICS_SAMPLE_SIZE }),
     staleTime: 60_000,
   });
 }

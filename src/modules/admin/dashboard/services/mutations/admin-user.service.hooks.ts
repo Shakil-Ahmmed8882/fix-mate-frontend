@@ -8,7 +8,6 @@ import { updateAdminUserStatus } from "./admin-user.service";
 interface UpdateAdminUserStatusInput {
   userId: string;
   activeStatus: AdminUserActiveStatus;
-  accessToken: string;
 }
 
 export function useUpdateAdminUserStatusMutation() {
@@ -16,7 +15,7 @@ export function useUpdateAdminUserStatusMutation() {
 
   return useMutation({
     mutationFn: (input: UpdateAdminUserStatusInput) =>
-      updateAdminUserStatus(input.userId, { activeStatus: input.activeStatus }, input.accessToken),
+      updateAdminUserStatus(input.userId, { activeStatus: input.activeStatus }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.ADMIN_USER_LIST] });
     },

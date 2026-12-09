@@ -12,10 +12,10 @@ export function useOwnTechnicianProfileQuery(technicianId: string | null) {
   });
 }
 
-export function useOwnServicesQuery(technicianId: string | null, accessToken: string | null) {
+export function useOwnServicesQuery(technicianId: string | null) {
   return useQuery({
     queryKey: [API_KEYS.OWN_SERVICE_LIST, technicianId],
-    queryFn: () => getOwnServices(technicianId!, accessToken!),
-    enabled: Boolean(technicianId && accessToken),
+    queryFn: () => getOwnServices(technicianId!),
+    enabled: Boolean(technicianId),
   });
 }

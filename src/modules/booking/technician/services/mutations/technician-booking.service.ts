@@ -9,9 +9,6 @@ import type {
 export async function updateTechnicianBookingStatus(
   bookingId: string,
   payload: UpdateTechnicianBookingStatusPayload,
-  accessToken: string,
 ) {
-  return apiClient.patch<Booking>(`/api/technician/bookings/${bookingId}`, payload, {
-    token: accessToken,
-  });
+  return apiClient.patch<Booking>(`/api/technician/bookings/${bookingId}`, payload);
 }

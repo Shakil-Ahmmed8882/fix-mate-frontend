@@ -9,7 +9,6 @@ interface RequestBookingInput {
   date: string;
   time24: string;
   note: string;
-  accessToken: string;
 }
 
 export function useCreateBookingMutation() {
@@ -19,14 +18,11 @@ export function useCreateBookingMutation() {
     mutationFn: (input: RequestBookingInput) => {
       const scheduledAt = new Date(`${input.date}T${input.time24}:00`).toISOString();
 
-      return createBooking(
-        {
-          serviceId: input.serviceId,
-          scheduledAt,
-          note: input.note.trim() || undefined,
-        },
-        input.accessToken,
-      );
+      return createBooking({
+        serviceId: input.serviceId,
+        scheduledAt,
+        note: input.note.trim() || undefined,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [API_KEYS.MY_BOOKING_LIST] });
