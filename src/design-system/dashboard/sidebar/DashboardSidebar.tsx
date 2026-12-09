@@ -16,6 +16,7 @@ interface DashboardSidebarProps<Role extends string> {
   nav: NavItem<Role>[];
   role: Role;
   brand?: { label: string; href?: string };
+  width?: "default" | "compact";
 }
 
 function NavList<Role extends string>({
@@ -60,7 +61,7 @@ function SidebarBrand({ label, href, collapsed }: { label: string; href: string;
     <Link
       href={href}
       className={cn(
-        "flex h-16 shrink-0 items-center gap-2 px-4 transition-opacity hover:opacity-80",
+        "flex h-16 shrink-0 items-center gap-2 px-7 transition-opacity hover:opacity-80",
         collapsed && "justify-center px-0",
       )}
     >
@@ -77,18 +78,21 @@ function SidebarBrand({ label, href, collapsed }: { label: string; href: string;
 }
 
 export function DashboardSidebar<Role extends string>(props: DashboardSidebarProps<Role>) {
-  const { nav, role, brand } = props;
+  const { nav, role, brand, width = "default" } = props;
   const { collapsed, toggleCollapsed, mobileOpen, closeMobile } = useSidebarSelector();
   const visibleNav = resolveNavForRole(nav, role);
   const brandLabel = brand?.label ?? "Dashboard";
   const brandHref = brand?.href ?? "/";
+  let sidebarSize = "w-64";
+  if (collapsed) sidebarSize = "w-18";
+  if (!collapsed && width === "compact") sidebarSize = "w-60";
 
   return (
     <>
       <aside
         className={cn(
           "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-sidebar-border bg-sidebar transition-[width] duration-200 md:flex",
-          collapsed ? "w-18" : "w-64",
+          sidebarSize,
         )}
       >
         <SidebarBrand label={brandLabel} href={brandHref} collapsed={collapsed} />

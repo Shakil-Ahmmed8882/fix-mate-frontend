@@ -12,13 +12,14 @@ interface DashboardTopbarProps {
   onSignOut?: () => void;
   searchPlaceholder?: string;
   notificationCount?: number;
+  wideSearch?: boolean;
 }
 
 export function DashboardTopbar(props: DashboardTopbarProps) {
-  const { title, user, onSignOut, searchPlaceholder, notificationCount } = props;
+  const { title, user, onSignOut, searchPlaceholder, notificationCount, wideSearch } = props;
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-4 border-b border-border bg-topbar px-4 backdrop-blur sm:px-6">
+    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-5 border-b border-border bg-topbar px-4 backdrop-blur sm:px-7">
       <MobileNavToggle />
 
       {title && (
@@ -28,7 +29,7 @@ export function DashboardTopbar(props: DashboardTopbarProps) {
       )}
 
       <div className="flex flex-1 justify-center sm:justify-start">
-        <TopbarSearch placeholder={searchPlaceholder} />
+        <TopbarSearch placeholder={searchPlaceholder} wide={wideSearch} />
       </div>
 
       <div className="flex items-center gap-3">

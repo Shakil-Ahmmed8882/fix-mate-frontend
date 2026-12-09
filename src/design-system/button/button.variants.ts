@@ -22,7 +22,7 @@ export const baseButtonVariants = cva(
       },
       intent: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/90 active:bg-primary/80",
-        secondary: "bg-muted text-foreground hover:bg-muted/70 active:bg-muted",
+        secondary: "border border-field-border bg-field text-foreground hover:bg-muted/70 active:bg-muted",
         outline: "border border-primary text-primary hover:bg-primary/10 active:bg-primary/20",
         ghost: "text-foreground hover:bg-muted active:bg-muted/70",
         danger: "bg-danger text-white hover:bg-danger/90 active:bg-danger/80",

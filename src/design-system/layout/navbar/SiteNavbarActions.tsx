@@ -20,7 +20,7 @@ export function SiteNavbarActions({ currentUser }: SiteNavbarActionsProps) {
 
   return (
     <>
-      <div className="hidden items-center gap-4 md:flex">
+      <div className="hidden items-center gap-4 min-[641px]:flex">
         {currentUser ? (
           <UserMenu
             user={{ name: currentUser.name, email: currentUser.email, avatarUrl: currentUser.avatarUrl }}
@@ -35,7 +35,6 @@ export function SiteNavbarActions({ currentUser }: SiteNavbarActionsProps) {
             >
               Log in
             </Link>
-            <div className="h-6 w-px bg-border" aria-hidden="true" />
             <Link
               href="/auth/register"
               className={cn(baseButtonVariants({ intent: "primary", size: "sm" }))}
@@ -50,7 +49,7 @@ export function SiteNavbarActions({ currentUser }: SiteNavbarActionsProps) {
         type="button"
         onClick={() => setIsDrawerOpen(true)}
         aria-label="Open menu"
-        className="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:hidden"
+        className="inline-flex size-9 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 min-[641px]:hidden"
       >
         <Menu className="size-5" aria-hidden="true" />
       </button>

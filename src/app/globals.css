@@ -9,42 +9,56 @@
    ========================================================================== */
 
 :root {
-  /* Surface — single dark appearance, no light mode */
-  --background: #17181c;
-  --foreground: #f4f5f7;
-  --card: #1f2024;
-  --card-foreground: #f4f5f7;
+  /* Cool white is the default; .dark switches the same semantic tokens below. */
+  --background: #f5f6f8;
+  --foreground: #14161a;
+  --card: #ffffff;
+  --card-foreground: #14161a;
 
   /* Brand */
   --primary: #2f6fed;
   --primary-foreground: #ffffff;
 
   /* Neutral */
-  --muted: #26272c;
-  --muted-foreground: #9a9ca3;
-  --border: #2a2b30;
-  --input: #26272c;
-  --ring: #f4f5f7;
+  --muted: #eceef2;
+  --muted-foreground: #626773;
+  --border: #e1e4ea;
+  --input: #eceef2;
+  --field: #ffffff;
+  --field-border: #d9dde5;
+  --ring: #2f6fed;
 
   /* Status */
-  --success: #34a870;
-  --warning: #e0a63a;
-  --danger: #ff124b;
+  --success: #1e8a58;
+  --warning: #b4730a;
+  --danger: #e0113f;
   --info: #2f6fed;
 
   /* Dashboard shell surfaces — clipboard rail sits a shade off the card */
-  --sidebar: #1c1d21;
-  --sidebar-foreground: #f4f5f7;
-  --sidebar-border: #2a2b30;
+  --sidebar: #fafbfc;
+  --sidebar-foreground: #14161a;
+  --sidebar-border: #e1e4ea;
   --sidebar-accent: #2f6fed1a;
-  --topbar: #17181ccc;
+  --topbar: #ffffff;
 
   /* Chart categorical series — validated for adjacent-pair CVD + contrast */
   --chart-1: #2f6fed;
-  --chart-2: #e0a63a;
-  --chart-3: #34a870;
-  --chart-grid: #2a2b30;
-  --chart-axis: #3a3b40;
+  --chart-2: #b4730a;
+  --chart-3: #1e8a58;
+  --chart-grid: #e1e4ea;
+  --chart-axis: #c9cdd6;
+
+  /* Surfaces and glows used by the marketing hero and floating navigation. */
+  --hero-glow-mint: rgb(127 227 196 / 40%);
+  --hero-glow-blue: rgb(47 111 237 / 33%);
+  --hero-glow-sky: rgb(191 233 255 / 40%);
+  --hero-gradient:
+    radial-gradient(55% 100% at 20% 0%, var(--hero-glow-mint), transparent 70%),
+    radial-gradient(55% 100% at 82% 0%, var(--hero-glow-blue), transparent 70%),
+    radial-gradient(40% 60% at 50% 0%, var(--hero-glow-sky), transparent 70%);
+  --shadow-card: 0 1px 2px rgb(20 22 26 / 4%), 0 4px 16px rgb(20 22 26 / 4%);
+  --shadow-floating: 0 10px 30px rgb(31 47 90 / 8%);
+  --shadow-fan: 0 18px 48px rgb(31 47 90 / 12%);
 
   /* Radius */
   --radius-card: 0.75rem;
@@ -60,6 +74,45 @@
   --destructive: var(--danger);
   --radius: var(--radius-card);
 }
+
+.dark {
+  --background: #17181c;
+  --foreground: #f4f5f7;
+  --card: #1f2024;
+  --card-foreground: #f4f5f7;
+
+  --muted: #26272c;
+  --muted-foreground: #9a9ca3;
+  --border: #2a2b30;
+  --input: #26272c;
+  --field: #26272c;
+  --field-border: #2a2b30;
+  --ring: #f4f5f7;
+
+  --success: #34a870;
+  --warning: #e0a63a;
+  --danger: #ff124b;
+
+  --sidebar: #1c1d21;
+  --sidebar-foreground: #f4f5f7;
+  --sidebar-border: #2a2b30;
+  --sidebar-accent: #2f6fed1a;
+  --topbar: rgb(23 24 28 / 80%);
+
+  --chart-2: #e0a63a;
+  --chart-3: #34a870;
+  --chart-grid: #2a2b30;
+  --chart-axis: #3a3b40;
+
+  --hero-glow-mint: rgb(127 227 196 / 35%);
+  --hero-glow-blue: rgb(47 111 237 / 30%);
+  --hero-glow-sky: rgb(191 233 255 / 28%);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 18%), 0 4px 16px rgb(0 0 0 / 20%);
+  --shadow-floating: 0 10px 30px rgb(0 0 0 / 26%);
+  --shadow-fan: 0 18px 48px rgb(0 0 0 / 38%);
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 /* =============================================================================
    2. TAILWIND THEME MAPPING
@@ -79,6 +132,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
   --color-ring: var(--ring);
 
   --color-success: var(--success);
@@ -130,12 +185,51 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.hero-mesh {
+  background-image: var(--hero-gradient);
+}
+
+.fan-scene {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  transform-style: preserve-3d;
+}
+
+@media (max-width: 1024px) {
+  .fan-scene {
+    transform: translateX(-50%) scale(0.72);
+    transform-origin: top center;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  .fan-column:first-child {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .fan-scene {
+    transform: translateX(-50%) scale(0.85);
+  }
+}
+
 /* =============================================================================
    4. UTILITIES
    ========================================================================== */
 
 @utility shadow-card {
-  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 16px rgb(0 0 0 / 4%);
+  box-shadow: var(--shadow-card);
+}
+
+@utility shadow-floating {
+  box-shadow: var(--shadow-floating);
+}
+
+@utility shadow-fan {
+  box-shadow: var(--shadow-fan);
 }
 
 @utility scrollbar-none {

@@ -5,11 +5,11 @@ export interface FooterLinkGroup {
 
 export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
   {
-    title: "Platform",
+    title: "Explore",
     links: [
-      { label: "Browse services", href: "/services" },
-      { label: "How it works", href: "/#how-it-works" },
-      { label: "Become a technician", href: "/auth/register?role=technician" },
+      { label: "Services", href: "/services" },
+      { label: "How it Works", href: "/#how-it-works" },
+      { label: "Become a Technician", href: "/auth/register?role=technician" },
     ],
   },
   {
@@ -17,13 +17,7 @@ export const FOOTER_LINK_GROUPS: FooterLinkGroup[] = [
     links: [
       { label: "Log in", href: "/auth/login" },
       { label: "Register", href: "/auth/register" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "Terms of service", href: "/terms" },
-      { label: "Privacy policy", href: "/privacy" },
+      { label: "Become a Technician", href: "/auth/register?role=technician" },
     ],
   },
 ];

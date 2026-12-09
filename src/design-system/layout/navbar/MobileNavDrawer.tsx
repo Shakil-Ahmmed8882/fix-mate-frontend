@@ -40,7 +40,7 @@ export function MobileNavDrawer({ isOpen, onClose, currentUser }: MobileNavDrawe
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-foreground/30 md:hidden"
+            className="fixed inset-0 z-40 bg-foreground/30 min-[641px]:hidden"
             aria-hidden="true"
           />
           <motion.div
@@ -52,7 +52,7 @@ export function MobileNavDrawer({ isOpen, onClose, currentUser }: MobileNavDrawe
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.24, ease: "easeOut" }}
-            className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[80vw] flex-col gap-8 bg-card p-6 shadow-card md:hidden"
+            className="fixed inset-y-0 right-0 z-50 flex w-72 max-w-[80vw] flex-col gap-8 bg-card p-6 shadow-card min-[641px]:hidden"
           >
             <div className="flex items-center justify-between">
               <span className="font-display text-xl font-semibold tracking-tight text-card-foreground">

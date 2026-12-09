@@ -13,7 +13,8 @@ interface NavLinkProps extends NavLinkItem {
 export function NavLink({ label, href, className, onNavigate }: NavLinkProps) {
   const pathname = usePathname();
   const routeOnly = href.split("?")[0]?.split("#")[0];
-  const isActive = routeOnly !== "/" && routeOnly !== "" && pathname.startsWith(routeOnly ?? "");
+  const isHomeServicesLink = pathname === "/" && routeOnly === "/services";
+  const isActive = isHomeServicesLink || (routeOnly !== "/" && routeOnly !== "" && pathname.startsWith(routeOnly ?? ""));
 
   return (
     <Link

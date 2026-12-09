@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import { QueryProvider } from "./providers/QueryProvider";
 import { ToastProvider } from "@/design-system/feedback/toast/ToastProvider";
@@ -26,8 +27,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html
+      lang="en"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col">
+        <Script id="fixmate-theme-preference" strategy="beforeInteractive">
+          {`try {
+            const savedTheme = localStorage.getItem("fixmate-theme");
+            document.documentElement.classList.toggle("dark", savedTheme === "dark");
+          } catch {}
+          `}
+        </Script>
         <QueryProvider>
           <ToastProvider>{children}</ToastProvider>
         </QueryProvider>

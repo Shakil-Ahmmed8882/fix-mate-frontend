@@ -20,8 +20,8 @@ export async function SiteNavbar() {
     : null;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background">
-      <div className="mx-auto flex h-16 max-w-360 items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="absolute inset-x-4 top-4 z-50 mx-auto flex h-[58px] max-w-[1440px] items-center rounded-2xl border border-border bg-card px-3 pl-5 shadow-floating sm:inset-x-7">
+      <div className="flex w-full items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2" aria-label="FixMate home">
           <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <Wrench className="size-4" aria-hidden="true" />
@@ -31,7 +31,7 @@ export async function SiteNavbar() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-[34px] min-[641px]:flex" aria-label="Primary">
           {PRIMARY_NAV_LINKS.filter((link) => !link.hideWhenAuthenticated || !currentUser).map((link) => (
             <NavLink key={link.href} {...link} />
           ))}
