@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 
 export function FinalCtaSection() {
   return (
-    <section className="border-t border-border bg-muted/40">
+    <section className="border-t border-border bg-background">
       <div className="mx-auto flex max-w-360 flex-col items-center gap-5 px-4 py-16 text-center sm:px-6 lg:px-8">
         <span className="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-primary">
           <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
@@ -22,7 +22,7 @@ export function FinalCtaSection() {
         <div className="mt-3 flex flex-col items-center gap-3 sm:flex-row">
           <Link
             href="/auth/register"
-            className={cn(baseButtonVariants({ size: "lg" }), "gap-2 shadow-card")}
+            className={cn(baseButtonVariants({ size: "lg" }), "gap-2")}
           >
             Create an account
             <ArrowRight className="size-4" aria-hidden="true" />

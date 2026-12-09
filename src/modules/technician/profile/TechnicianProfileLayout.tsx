@@ -9,11 +9,12 @@ import { AboutSection } from "./sections/AboutSection";
 import { ServicesOfferedSection } from "./sections/ServicesOfferedSection";
 import { ReviewsSection } from "./sections/ReviewsSection";
 import { BookingPanelSection } from "./sections/BookingPanelSection";
+import { RequestBookingModal } from "@/modules/booking/request/RequestBookingModal";
 import { useTechnicianDetailQuery } from "./services/queries/technician.service.hooks";
 
 interface TechnicianProfileLayoutProps {
   technicianId: string;
-  accessToken: string | null;
+  isAuthenticated: boolean;
 }
 
 function ProfileSkeleton() {
@@ -31,11 +32,13 @@ function ProfileSkeleton() {
   );
 }
 
-export function TechnicianProfileLayout({ technicianId, accessToken }: TechnicianProfileLayoutProps) {
+export function TechnicianProfileLayout({ technicianId, isAuthenticated }: TechnicianProfileLayoutProps) {
   const query = useTechnicianDetailQuery(technicianId);
 
   return (
-    <div className="mx-auto flex max-w-360 flex-col gap-6 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="relative -mt-24 overflow-hidden bg-background pt-24">
+      <div aria-hidden="true" className="hero-mesh pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
+      <div className="relative mx-auto flex max-w-360 flex-col gap-8 px-4 pb-12 pt-8 sm:px-6 lg:px-16">
       <SectionErrorBoundary sectionName="Technician Profile">
         <CustomSuspense isLoading={query.isPending} fallback={<ProfileSkeleton />}>
           {query.error ? (
@@ -48,22 +51,25 @@ export function TechnicianProfileLayout({ technicianId, accessToken }: Technicia
               {null}
             </NoResultFoundWrapper>
           ) : query.data ? (
-            <>
+            <RequestBookingModal technician={query.data} isAuthenticated={isAuthenticated}>
               <ProfileHeaderSection technician={query.data} />
 
-              <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
-                <div className="flex flex-col gap-6">
+              <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_340px] md:items-start">
+                <div className="flex min-w-0 flex-col gap-5">
+                  <ServicesOfferedSection technician={query.data} isAuthenticated={isAuthenticated} />
                   <AboutSection technician={query.data} />
-                  <ServicesOfferedSection technician={query.data} />
-                  <ReviewsSection technician={query.data} />
                 </div>
 
-                <BookingPanelSection technician={query.data} accessToken={accessToken} />
+                <div className="flex flex-col gap-4">
+                  <BookingPanelSection technician={query.data} />
+                  <ReviewsSection technician={query.data} />
+                </div>
               </div>
-            </>
+            </RequestBookingModal>
           ) : null}
         </CustomSuspense>
       </SectionErrorBoundary>
+      </div>
     </div>
   );
 }

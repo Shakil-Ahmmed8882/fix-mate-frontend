@@ -8,5 +8,5 @@ interface TechnicianProfilePageProps {
 export default async function TechnicianProfilePage({ params }: TechnicianProfilePageProps) {
   const { id } = await params;
   const session = await getCurrentSession();
-  return <TechnicianProfileLayout technicianId={id} accessToken={session?.accessToken ?? null} />;
+  return <TechnicianProfileLayout technicianId={id} isAuthenticated={Boolean(session)} />;
 }

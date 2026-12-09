@@ -7,62 +7,70 @@ import type { Service } from "@/modules/service/shared/types/service.types";
 
 interface ServiceCardProps {
   service: Service;
+  number: number;
 }
 
-export function ServiceCard({ service }: ServiceCardProps) {
+export function ServiceCard({ service, number }: ServiceCardProps) {
   const technicianProfile = service.technician.technicianProfile;
   const skills = technicianProfile?.skills ?? [];
 
   return (
-    <li className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card transition-all hover:-translate-y-1 hover:border-primary/40">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-            {service.category.name}
-          </span>
-          <p className="mt-2 font-display text-lg font-semibold tracking-tight text-card-foreground">
-            {service.title}
-          </p>
-        </div>
+    <li className="relative rounded-[10px] border border-border bg-card transition-colors hover:border-primary/40">
+      <div className="flex justify-between border-b border-border px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
+        <span>No. {String(number).padStart(3, "0")}</span>
+        <span>{service.category.name}</span>
+      </div>
 
-        <ShowIf condition={technicianProfile?.isAvailable === true}>
-          <span className="shrink-0 rounded-pill bg-success/10 px-2.5 py-1 text-[10px] font-mono font-semibold uppercase tracking-widest text-success">
-            Available
-          </span>
+      <div className="h-[90px] px-5 pt-[18px]">
+        <h2 className="line-clamp-1 font-display text-[18px] font-semibold leading-6 tracking-tight text-card-foreground">
+          {service.title}
+        </h2>
+        <p className="mt-1 line-clamp-1 text-[13px] leading-5 text-muted-foreground">
+          {service.description}
+        </p>
+
+        <ShowIf condition={skills.length > 0}>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {skills.slice(0, 3).map((skill) => (
+              <li
+                key={skill}
+                className="rounded-pill bg-muted px-[9px] py-[3px] text-[11px] leading-[14px] text-muted-foreground"
+              >
+                {skill}
+              </li>
+            ))}
+          </ul>
         </ShowIf>
       </div>
 
-      <p className="line-clamp-2 text-sm text-muted-foreground">{service.description}</p>
-
-      <ShowIf condition={skills.length > 0}>
-        <ul className="flex flex-wrap gap-1.5">
-          {skills.slice(0, 3).map((skill) => (
-            <li
-              key={skill}
-              className="rounded-pill bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"
-            >
-              {skill}
-            </li>
-          ))}
-        </ul>
-      </ShowIf>
-
-      <div className="mt-auto flex items-center justify-between gap-3 border-t border-border pt-4">
-        <div className="flex items-center gap-3">
-          <BaseAvatar name={service.technician.name} size="md" />
-          <div className="flex flex-col">
-            <span className="text-sm font-medium text-card-foreground">
+      <div className="mt-3 flex items-center justify-between border-t border-dashed border-chart-axis px-5 py-4">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <BaseAvatar
+            name={service.technician.name}
+            size="xs"
+            className="size-[30px] text-xs"
+          />
+          <div className="flex min-w-0 flex-col">
+            <span className="truncate text-sm font-semibold text-card-foreground">
               {service.technician.name}
             </span>
-            <span className="font-display text-sm font-bold text-primary">${service.price}</span>
+            <span className="font-display text-[13px] font-semibold leading-4 text-primary">
+              ${service.price}
+            </span>
           </div>
         </div>
 
+        <span className="absolute top-[122px] -left-[10px] size-[18px] rounded-full border border-border bg-background" aria-hidden="true" />
+        <span className="absolute top-[122px] -right-[10px] size-[18px] rounded-full border border-border bg-background" aria-hidden="true" />
+
         <Link
           href={`/technicians/${service.technician.id}`}
-          className={cn(baseButtonVariants({ size: "sm", intent: "primary" }))}
+          className={cn(
+            baseButtonVariants({ size: "sm", intent: "primary" }),
+            "h-[34px] shrink-0 rounded-lg px-[14px] text-[13px] font-semibold transition-colors",
+          )}
         >
-          View profile
+          Book
         </Link>
       </div>
     </li>

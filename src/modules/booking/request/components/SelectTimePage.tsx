@@ -15,7 +15,6 @@ import { useCreateBookingMutation } from "../services/mutations/booking.service.
 interface SelectTimePagePayload {
   serviceId: string;
   slots: TechnicianAvailabilitySlot[];
-  accessToken: string;
 }
 
 function isWithinSlot(time24: string, slot: TechnicianAvailabilitySlot): boolean {
@@ -39,7 +38,7 @@ export function SelectTimePage() {
   );
 
   if (!payload) return null;
-  const { serviceId, slots, accessToken } = payload;
+  const { serviceId, slots } = payload;
 
   function handleSelectSlot(slot: TechnicianAvailabilitySlot) {
     setSelectedSlotId(slot.id);
@@ -58,7 +57,7 @@ export function SelectTimePage() {
     }
 
     mutation.mutate(
-      { serviceId, date: selectedSlot.date, time24, note, accessToken },
+      { serviceId, date: selectedSlot.date, time24, note },
       {
         onSuccess: () =>
           goTo(Modal_Keys.success, {
@@ -117,7 +116,7 @@ export function SelectTimePage() {
           onChange={(event) => setNote(event.target.value)}
           placeholder="Anything the technician should know before they arrive?"
           rows={3}
-          className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
         />
       </div>
 

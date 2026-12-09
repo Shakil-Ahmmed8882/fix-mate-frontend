@@ -1,49 +1,37 @@
-import { CalendarClock, ShieldCheck } from "lucide-react";
-import { RequestBookingModal } from "@/modules/booking/request/RequestBookingModal";
-import { AvailabilitySlotChip } from "@/modules/technician/shared/component/AvailabilitySlotChip";
+import { CalendarClock } from "lucide-react";
 import type { TechnicianDetail } from "@/modules/technician/shared/types/technician.types";
 
 interface BookingPanelSectionProps {
   technician: TechnicianDetail;
-  accessToken: string | null;
 }
 
-export function BookingPanelSection({ technician, accessToken }: BookingPanelSectionProps) {
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+export function BookingPanelSection({ technician }: BookingPanelSectionProps) {
   const slots = technician.technicianProfile?.availabilitySlots ?? [];
-  const firstName = technician.name.split(" ")[0];
+  const availableWeekdays = new Set(slots.map((slot) => (new Date(slot.date).getDay() + 6) % 7));
 
   return (
-    <section className="sticky top-20 flex flex-col gap-5 rounded-card border border-border bg-card p-6 shadow-card">
-      <div className="flex items-center gap-2">
+    <section className="rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
+      <div className="mb-4 flex items-center gap-2">
         <CalendarClock className="size-4 text-primary" aria-hidden="true" />
-        <h2 className="font-display text-lg font-semibold tracking-tight text-card-foreground">
-          Request a booking
-        </h2>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-card-foreground">Availability</h2>
       </div>
-
       {slots.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Available slots
-          </span>
-          <div className="flex flex-wrap gap-2">
-            {slots.map((slot) => (
-              <AvailabilitySlotChip key={slot.id} slot={slot} />
-            ))}
-          </div>
+        <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+          {WEEKDAYS.map((weekday, index) => {
+            const hasAvailability = availableWeekdays.has(index);
+            return (
+              <div key={weekday} className="text-center">
+                <div className="text-[11px] text-muted-foreground">{weekday}</div>
+                <div className={`mt-1.5 h-11 rounded-md border ${hasAvailability ? "border-primary/40 bg-primary/10" : "border-border bg-muted/50"}`} aria-label={`${weekday}: ${hasAvailability ? "available" : "no slots"}`} />
+              </div>
+            );
+          })}
         </div>
       ) : (
-        <p className="text-sm text-muted-foreground">
-          {firstName} hasn&apos;t published availability yet.
-        </p>
+        <p className="text-sm text-muted-foreground">No availability has been published yet.</p>
       )}
-
-      <RequestBookingModal technician={technician} accessToken={accessToken} />
-
-      <p className="inline-flex items-start gap-2 text-xs text-muted-foreground">
-        <ShieldCheck className="mt-0.5 size-3.5 shrink-0 text-success" aria-hidden="true" />
-        Pay securely via Stripe only after {firstName} accepts your request.
-      </p>
     </section>
   );
 }

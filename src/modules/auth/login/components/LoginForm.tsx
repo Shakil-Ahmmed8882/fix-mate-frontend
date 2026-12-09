@@ -14,6 +14,7 @@ import { emailSchema } from "@/modules/auth/shared/util/auth.schema";
 import { FormError } from "@/modules/auth/shared/component/FormError";
 import { useAuthRedirectTarget } from "@/modules/auth/shared/util/session-redirect.util";
 import { useLoginMutation } from "@/modules/auth/shared/services/auth.service.hooks";
+import { cn } from "@/lib/utils";
 
 const loginSchema = z.object({
   email: emailSchema,
@@ -75,7 +76,7 @@ export function LoginForm() {
               onBlur={field.handleBlur}
               onChange={(event) => field.handleChange(event.target.value)}
               aria-invalid={field.state.meta.errors.length > 0}
-              className="h-12 py-3"
+              className="h-[46px] rounded-lg py-0"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>
@@ -107,7 +108,7 @@ export function LoginForm() {
                 onBlur={field.handleBlur}
                 onChange={(event) => field.handleChange(event.target.value)}
                 aria-invalid={field.state.meta.errors.length > 0}
-                className="h-12 py-3 pr-9"
+                className="h-[46px] rounded-lg py-0 pr-9"
               />
               <button
                 type="button"
@@ -132,17 +133,17 @@ export function LoginForm() {
       <BaseButton
         type="submit"
         fullWidth
-        shape="round"
+        shape="default"
         size="lg"
         isLoading={mutation.isPending}
-        className="mt-2"
+        className="mt-2 h-12 rounded-lg text-base transition-colors"
       >
         Sign in
       </BaseButton>
 
       <div className="flex items-center gap-3 pt-1">
         <div className="h-px flex-1 bg-border" />
-        <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
           Demo access
         </span>
         <div className="h-px flex-1 bg-border" />
@@ -159,6 +160,7 @@ export function LoginForm() {
             fullWidth
             isLoading={mutation.isPending}
             onClick={() => handleDemoLogin(account)}
+            className={cn("h-11 text-[15px] transition-colors")}
           >
             Continue as {account.label}
           </BaseButton>

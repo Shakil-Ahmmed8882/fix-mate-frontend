@@ -13,16 +13,19 @@ import type {
 export interface SelectServicePagePayload {
   services: TechnicianOfferedService[];
   slots: TechnicianAvailabilitySlot[];
-  accessToken: string;
+  initialServiceId?: string;
 }
 
 export function SelectServicePage() {
   const { getPayload, goTo } = useMultipageModalSelector();
   const payload = getPayload("select-service") as SelectServicePagePayload | undefined;
-  const [selectedServiceId, setSelectedServiceId] = useState(payload?.services[0]?.id ?? "");
+  const [selection, setSelection] = useState<{ payload: SelectServicePagePayload; id: string } | null>(null);
 
   if (!payload) return null;
-  const { services, slots, accessToken } = payload;
+  const { services, slots } = payload;
+  const selectedServiceId = selection?.payload === payload
+    ? selection.id
+    : payload.initialServiceId ?? services[0]?.id ?? "";
 
   return (
     <div className="flex flex-col gap-5">
@@ -35,7 +38,10 @@ export function SelectServicePage() {
         </p>
       </div>
 
-      <RadioGroup value={selectedServiceId} onValueChange={setSelectedServiceId}>
+      <RadioGroup
+        value={selectedServiceId}
+        onValueChange={(id) => setSelection({ payload, id })}
+      >
         {services.map((service) => (
           <Label
             key={service.id}
@@ -59,9 +65,7 @@ export function SelectServicePage() {
       <BaseButton
         fullWidth
         disabled={!selectedServiceId}
-        onClick={() =>
-          goTo("select-time", { serviceId: selectedServiceId, slots, accessToken })
-        }
+        onClick={() => goTo("select-time", { serviceId: selectedServiceId, slots })}
       >
         Continue
       </BaseButton>

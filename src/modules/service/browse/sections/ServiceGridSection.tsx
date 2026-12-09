@@ -60,9 +60,9 @@ export function ServiceGridSection({ search, categoryId, minPrice, maxPrice }: S
           >
             <InfiniteScrollProvider query={query}>
               <InfiniteScrollRenderer paginationSkeleton={<ServiceCardSkeleton length={3} />}>
-                <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                  {services.map((service) => (
-                    <ServiceCard key={service.id} service={service} />
+                <ul className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-3">
+                  {services.map((service, index) => (
+                    <ServiceCard key={service.id} service={service} number={index + 1} />
                   ))}
                 </ul>
               </InfiniteScrollRenderer>

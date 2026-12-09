@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { MultipageModal } from "@/design-system/modal/multipage-modal/MultipageModal";
 import { useMultipageModalSelector } from "@/design-system/modal/multipage-modal/provider/MultipageModalContext";
 import { successErrorModalPages } from "@/design-system/modal/multipage-modal/variations/successError";
@@ -11,37 +12,44 @@ import { SelectTimePage } from "./components/SelectTimePage";
 
 interface RequestBookingModalProps {
   technician: TechnicianDetail;
-  accessToken: string | null;
+  isAuthenticated: boolean;
+  children?: ReactNode;
 }
 
-function OpenBookingModalButton({ technician, accessToken }: RequestBookingModalProps) {
+interface RequestBookingButtonProps extends Omit<RequestBookingModalProps, "children"> {
+  serviceId?: string;
+  label?: string;
+  fullWidth?: boolean;
+}
+
+export function RequestBookingButton({ technician, isAuthenticated, serviceId, label = "Request booking", fullWidth = true }: RequestBookingButtonProps) {
   const { open } = useMultipageModalSelector();
 
   const activeServices = technician.servicesOffered.filter((service) => service.isActive);
   const slots = technician.technicianProfile?.availabilitySlots ?? [];
 
   function handleOpen() {
-    if (!accessToken) {
+    if (!isAuthenticated) {
       open("login-prompt");
       return;
     }
 
-    open("select-service", { services: activeServices, slots, accessToken });
+    open("select-service", { services: activeServices, slots, initialServiceId: serviceId });
   }
 
   return (
-    <BaseButton size="lg" fullWidth disabled={slots.length === 0} onClick={handleOpen}>
-      Request booking
+    <BaseButton size="lg" fullWidth={fullWidth} disabled={slots.length === 0} onClick={handleOpen}>
+      {label}
     </BaseButton>
   );
 }
 
-export function RequestBookingModal({ technician, accessToken }: RequestBookingModalProps) {
+export function RequestBookingModal({ technician, isAuthenticated, children }: RequestBookingModalProps) {
   const redirectPath = `/technicians/${technician.id}`;
 
   return (
     <MultipageModal overlayDismiss="at-root">
-      <OpenBookingModalButton technician={technician} accessToken={accessToken} />
+      {children ?? <RequestBookingButton technician={technician} isAuthenticated={isAuthenticated} />}
 
       <MultipageModal.Page id="login-prompt" maxWidth="max-w-[420px]">
         <LoginPromptPage redirectPath={redirectPath} />

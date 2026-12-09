@@ -3,7 +3,7 @@ import { HOW_IT_WORKS_STEPS } from "../components/how-it-works-steps";
 
 export function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="border-t border-border bg-muted/40">
+    <section id="how-it-works" className="border-t border-border bg-background">
       <div className="mx-auto max-w-360 px-4 py-16 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>

@@ -1,4 +1,4 @@
-import { MapPin, Briefcase, CircleCheck } from "lucide-react";
+import { MapPin, Briefcase } from "lucide-react";
 import { BaseAvatar } from "@/design-system/image/variation/avatar/BaseAvatar";
 import { Badge } from "@/design-system/feedback/badge/Badge";
 import { Heading } from "@/design-system/typography/Heading";
@@ -15,56 +15,35 @@ export function ProfileHeaderSection({ technician }: ProfileHeaderSectionProps) 
   const address = technician.profile?.address;
 
   return (
-    <section className="overflow-hidden rounded-card border border-border bg-card shadow-card">
-      <div className="ticket-notch flex items-center justify-between border-b border-dashed border-border px-6 py-3">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Technician Profile
-        </span>
-        <span className="font-mono text-xs text-muted-foreground">
-          {technician.servicesOffered[0]?.title ? "Service provider" : "Technician"}
-        </span>
-      </div>
-
-      <div className="flex flex-col gap-6 px-6 py-8 sm:flex-row sm:items-center sm:px-8">
+    <section className="flex flex-col items-center gap-3 py-7 text-center sm:py-9">
         <BaseAvatar
           src={technician.profile?.profilePhoto ?? undefined}
           name={technician.name}
           size="xl"
           fallbackTone="primary"
-          className="size-20 text-2xl sm:size-24 sm:text-3xl"
+          className="size-24 text-3xl ring-4 ring-card shadow-card sm:size-24"
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Heading as="h1" className="font-display text-2xl font-bold tracking-tight sm:text-3xl">
-              {technician.name}
-            </Heading>
-            <ShowIf condition={technician.activeStatus === "ACTIVE"}>
-              <Badge tone="info" size="sm">
-                <CircleCheck className="size-3.5" aria-hidden="true" />
-                Active
-              </Badge>
-            </ShowIf>
-            <ShowIf condition={isAvailable}>
-              <Badge tone="success" size="sm">
-                Available for new jobs
-              </Badge>
-            </ShowIf>
-          </div>
+      <div className="flex min-w-0 flex-col items-center gap-2">
+        <Heading as="h1" className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+          {technician.name}
+        </Heading>
+        <Badge tone={isAvailable ? "success" : "neutral"} size="sm" withDot>
+          {isAvailable ? "Available for new jobs" : "Not accepting new jobs"}
+        </Badge>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 pt-1 text-sm text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5">
+            <Briefcase className="size-4" aria-hidden="true" />
+            {experienceYears} {experienceYears === 1 ? "year" : "years"} experience
+          </span>
+
+          <ShowIf condition={Boolean(address)}>
             <span className="inline-flex items-center gap-1.5">
-              <Briefcase className="size-4" aria-hidden="true" />
-              {experienceYears} {experienceYears === 1 ? "year" : "years"} experience
+              <MapPin className="size-4" aria-hidden="true" />
+              {address}
             </span>
-
-            <ShowIf condition={Boolean(address)}>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-4" aria-hidden="true" />
-                {address}
-              </span>
-            </ShowIf>
-          </div>
+          </ShowIf>
         </div>
       </div>
     </section>
