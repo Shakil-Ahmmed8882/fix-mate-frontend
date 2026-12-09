@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { ADMIN_NAV } from "./admin.navigation";
 import { AdminBookingsSection } from "./sections/AdminBookingsSection";
 
-interface AdminBookingsLayoutProps {
-  accessToken: string | null;
-}
-
-export function AdminBookingsLayout({ accessToken }: AdminBookingsLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function AdminBookingsLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -21,9 +17,8 @@ export function AdminBookingsLayout({ accessToken }: AdminBookingsLayoutProps) {
       title="Bookings"
       brand={{ label: "FixMate" }}
       searchPlaceholder="Search bookings, users, technicians"
-      notificationCount={3}
     >
-      <AdminBookingsSection accessToken={accessToken} />
+      <AdminBookingsSection />
     </AppDashboardShell>
   );
 }

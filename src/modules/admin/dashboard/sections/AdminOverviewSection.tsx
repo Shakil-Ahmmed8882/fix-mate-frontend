@@ -1,5 +1,6 @@
 "use client";
 
+import { ShowIf } from "@/design-system/guard/ShowIf";
 import { SectionErrorBoundary } from "@/design-system/layout/wrapper/error/SectionErrorBoundary";
 import { CustomSuspense } from "@/design-system/layout/wrapper/CustomSuspense";
 import { NoResultFoundWrapper } from "@/design-system/placeholder/no-result-found-wrapper/NoResultFoundWrapper";
@@ -9,27 +10,24 @@ import { useAdminUserListQuery } from "../services/queries/admin-user.service.ho
 import { OverviewStatsSection } from "./OverviewStatsSection";
 import { OverviewChartsSection } from "./OverviewChartsSection";
 import { RecentBookingsSection } from "./RecentBookingsSection";
-import { TopTechniciansSection } from "./TopTechniciansSection";
 
-interface AdminOverviewSectionProps {
-  accessToken: string | null;
-}
-
-export function AdminOverviewSection({ accessToken }: AdminOverviewSectionProps) {
-  const bookingsQuery = useAdminBookingAnalyticsQuery(accessToken);
-  const usersQuery = useAdminUserListQuery({ page: 1, limit: 1, accessToken });
-
+export function AdminOverviewSection() {
+  const bookingsQuery = useAdminBookingAnalyticsQuery();
+  const usersQuery = useAdminUserListQuery({ page: 1, limit: 1 });
+  const bookings = bookingsQuery.data?.data ?? [];
+  const totalBookings = bookingsQuery.data?.meta.total ?? 0;
+  const totalUsers = usersQuery.data?.meta.total ?? 0;
   const isLoading = bookingsQuery.isPending || usersQuery.isPending;
   const error = bookingsQuery.error ?? usersQuery.error;
 
   return (
     <SectionErrorBoundary sectionName="Overview">
       <CustomSuspense isLoading={isLoading} fallback={<BaseSkeleton className="h-96 w-full" />}>
-        {error ? (
+        <ShowIf condition={Boolean(error)}>
           <NoResultFoundWrapper
             data={[]}
             title="Couldn't load the overview"
-            message={error.message}
+            message={error?.message}
             onRetry={() => {
               bookingsQuery.refetch();
               usersQuery.refetch();
@@ -37,21 +35,21 @@ export function AdminOverviewSection({ accessToken }: AdminOverviewSectionProps)
           >
             {null}
           </NoResultFoundWrapper>
-        ) : (
-          <div className="flex flex-col gap-6">
-            <OverviewStatsSection
-              bookings={bookingsQuery.data?.data ?? []}
-              totalBookings={bookingsQuery.data?.meta.total ?? 0}
-              totalUsers={usersQuery.data?.meta.total ?? 0}
-            />
-            <OverviewChartsSection bookings={bookingsQuery.data?.data ?? []} />
+        </ShowIf>
 
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[3fr_2fr]">
-              <RecentBookingsSection bookings={bookingsQuery.data?.data ?? []} />
-              <TopTechniciansSection bookings={bookingsQuery.data?.data ?? []} />
+        <ShowIf condition={!error}>
+          <div className="flex flex-col gap-4">
+            <OverviewStatsSection
+              bookings={bookings}
+              totalBookings={totalBookings}
+              totalUsers={totalUsers}
+            />
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+              <OverviewChartsSection bookings={bookings} />
+              <RecentBookingsSection bookings={bookings} />
             </div>
           </div>
-        )}
+        </ShowIf>
       </CustomSuspense>
     </SectionErrorBoundary>
   );

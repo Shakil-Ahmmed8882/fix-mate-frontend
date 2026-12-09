@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { ADMIN_NAV } from "./admin.navigation";
 import { AdminCategoriesSection } from "./sections/AdminCategoriesSection";
 
-interface CategoriesLayoutProps {
-  accessToken: string | null;
-}
-
-export function CategoriesLayout({ accessToken }: CategoriesLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CategoriesLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -21,9 +17,8 @@ export function CategoriesLayout({ accessToken }: CategoriesLayoutProps) {
       title="Categories"
       brand={{ label: "FixMate" }}
       searchPlaceholder="Search bookings, users, technicians"
-      notificationCount={3}
     >
-      <AdminCategoriesSection accessToken={accessToken} />
+      <AdminCategoriesSection />
     </AppDashboardShell>
   );
 }

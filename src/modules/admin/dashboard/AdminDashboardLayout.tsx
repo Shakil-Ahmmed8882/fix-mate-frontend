@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { ADMIN_NAV } from "./admin.navigation";
 import { AdminOverviewSection } from "./sections/AdminOverviewSection";
 
-interface AdminDashboardLayoutProps {
-  accessToken: string | null;
-}
-
-export function AdminDashboardLayout({ accessToken }: AdminDashboardLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function AdminDashboardLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -21,9 +17,11 @@ export function AdminDashboardLayout({ accessToken }: AdminDashboardLayoutProps)
       title="Overview"
       brand={{ label: "FixMate" }}
       searchPlaceholder="Search bookings, users, technicians"
-      notificationCount={3}
+      sidebarWidth="compact"
+      contentClassName="px-6 py-6 lg:px-8"
+      wideSearch
     >
-      <AdminOverviewSection accessToken={accessToken} />
+      <AdminOverviewSection />
     </AppDashboardShell>
   );
 }

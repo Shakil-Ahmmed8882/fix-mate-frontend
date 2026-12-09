@@ -14,14 +14,12 @@ interface UserStatusAction {
 }
 
 interface UserStatusConfirmModalProps {
-  accessToken: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   action: UserStatusAction | null;
 }
 
 export function UserStatusConfirmModal({
-  accessToken,
   isOpen,
   onOpenChange,
   action,
@@ -34,7 +32,7 @@ export function UserStatusConfirmModal({
       overlayDismiss="always"
     >
       <MultipageModal.Page id="confirm" maxWidth="max-w-[420px]">
-        {action && <ConfirmContent accessToken={accessToken} action={action} />}
+        {action && <ConfirmContent action={action} />}
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -43,10 +41,8 @@ export function UserStatusConfirmModal({
 }
 
 function ConfirmContent({
-  accessToken,
   action,
 }: {
-  accessToken: string;
   action: UserStatusAction;
 }) {
   const { close, goTo } = useMultipageModalSelector();
@@ -56,7 +52,7 @@ function ConfirmContent({
 
   function handleConfirm() {
     mutation.mutate(
-      { userId: action.userId, activeStatus: action.nextStatus, accessToken },
+      { userId: action.userId, activeStatus: action.nextStatus },
       {
         onSuccess: () => goTo(Modal_Keys.success, { title: `${confirmLabel} succeeded` }),
         onError: (error) => goTo(Modal_Keys.error, { message: error.message }),

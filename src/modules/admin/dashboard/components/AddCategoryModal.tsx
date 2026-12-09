@@ -17,17 +17,13 @@ const categoryFormSchema = z.object({
   description: z.string().min(1, "Description is required"),
 });
 
-interface AddCategoryModalProps {
-  accessToken: string;
-}
-
-export function AddCategoryModal({ accessToken }: AddCategoryModalProps) {
+export function AddCategoryModal() {
   return (
     <MultipageModal initialPageId="add-category">
       <OpenCategoryModalButton />
 
       <MultipageModal.Page id="add-category" maxWidth="max-w-[480px]">
-        <CategoryForm accessToken={accessToken} />
+        <CategoryForm />
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -46,7 +42,7 @@ function OpenCategoryModalButton() {
   );
 }
 
-function CategoryForm({ accessToken }: AddCategoryModalProps) {
+function CategoryForm() {
   const { close, goTo } = useMultipageModalSelector();
   const mutation = useCreateAdminCategoryMutation();
 
@@ -55,7 +51,7 @@ function CategoryForm({ accessToken }: AddCategoryModalProps) {
     validators: { onSubmit: categoryFormSchema },
     onSubmit: async ({ value }) => {
       try {
-        await mutation.mutateAsync({ ...value, accessToken });
+        await mutation.mutateAsync({ ...value });
         goTo(Modal_Keys.success, { title: "Category added" });
       } catch (error) {
         goTo(Modal_Keys.error, { message: (error as Error).message });
@@ -111,7 +107,7 @@ function CategoryForm({ accessToken }: AddCategoryModalProps) {
               onChange={(event) => field.handleChange(event.target.value)}
               rows={3}
               placeholder="Pipe, sink, and drain repair"
-              className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>

@@ -1,17 +1,15 @@
 import type { BarChartDatum } from "@/design-system/chart/bar/BarChart";
 import type { DonutChartDatum } from "@/design-system/chart/donut/DonutChart";
+import type { BookingStatus } from "@/modules/booking/shared/types/booking.types";
 import type { AdminBookingListItem } from "../services/queries/admin-booking.service";
 
 const CHART_TONES: DonutChartDatum["tone"][] = ["chart-1", "chart-2", "chart-3"];
 const MONTH_FORMAT = new Intl.DateTimeFormat("en-US", { month: "short" });
 const TREND_MONTHS = 7;
-
-export interface TopTechnicianRow {
-  name: string;
-  completedJobs: number;
-}
+const REVENUE_STATUSES = new Set<BookingStatus>(["COMPLETED", "PAID", "IN_PROGRESS"]);
 
 function bookingRevenue(booking: AdminBookingListItem): number {
+  if (!REVENUE_STATUSES.has(booking.status)) return 0;
   return booking.service?.price ? Number(booking.service.price) : 0;
 }
 
@@ -51,27 +49,6 @@ export function getCategorySplit(bookings: AdminBookingListItem[]): DonutChartDa
     }));
 }
 
-export function getTopTechnicians(bookings: AdminBookingListItem[], limit = 4): TopTechnicianRow[] {
-  const counts = new Map<string, number>();
-
-  for (const booking of bookings) {
-    if (booking.status !== "COMPLETED" || !booking.technician) continue;
-    counts.set(booking.technician.name, (counts.get(booking.technician.name) ?? 0) + 1);
-  }
-
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
-    .map(([name, completedJobs]) => ({ name, completedJobs }));
-}
-
 export function getTotalRevenue(bookings: AdminBookingListItem[]): number {
-  return bookings
-    .filter((booking) => booking.status === "COMPLETED" || booking.status === "PAID" || booking.status === "IN_PROGRESS")
-    .reduce((sum, booking) => sum + bookingRevenue(booking), 0);
-}
-
-export function countActiveTechnicians(bookings: AdminBookingListItem[]): number {
-  const technicianIds = new Set(bookings.map((booking) => booking.technicianId));
-  return technicianIds.size;
+  return bookings.reduce((sum, booking) => sum + bookingRevenue(booking), 0);
 }
