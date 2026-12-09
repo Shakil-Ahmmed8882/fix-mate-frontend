@@ -1,19 +1,24 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "@tanstack/react-form";
 import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { BaseButton } from "@/design-system/button/BaseButton";
+import { DashboardPageHeader } from "@/design-system/dashboard/DashboardPageHeader";
+import { BaseAvatar } from "@/design-system/image/variation/avatar/BaseAvatar";
 import { ShowIf } from "@/design-system/guard/ShowIf";
 import { SectionErrorBoundary } from "@/design-system/layout/wrapper/error/SectionErrorBoundary";
 import { CustomSuspense } from "@/design-system/layout/wrapper/CustomSuspense";
+import { NoResultFoundWrapper } from "@/design-system/placeholder/no-result-found-wrapper/NoResultFoundWrapper";
 import { BaseSkeleton } from "@/design-system/placeholder/skeleton/BaseSkeleton";
 import {
   useMyProfileQuery,
   useUpdateMyPasswordMutation,
   useUpdateMyProfileMutation,
 } from "@/modules/auth/shared/services/auth.service.hooks";
+import { useToast } from "@/design-system/feedback/toast/ToastProvider";
 import type { CurrentUser } from "@/modules/auth/shared/types/auth.types";
 
 const profileFormSchema = z.object({
@@ -34,30 +39,41 @@ const passwordFormSchema = z
     path: ["confirmPassword"],
   });
 
-interface CustomerProfileSectionProps {
-  accessToken: string | null;
-}
-
-export function CustomerProfileSection({ accessToken }: CustomerProfileSectionProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CustomerProfileSection() {
+  const profileQuery = useMyProfileQuery();
+  const [isProfileSaving, setIsProfileSaving] = useState(false);
 
   return (
     <SectionErrorBoundary sectionName="Profile">
-      <div className="flex flex-col gap-6">
-        <CustomSuspense isLoading={profileQuery.isPending} fallback={<BaseSkeleton className="h-72 w-full" />}>
-          {profileQuery.data && accessToken && (
-            <ProfileForm user={profileQuery.data} accessToken={accessToken} />
-          )}
-        </CustomSuspense>
-
-        {accessToken && <PasswordForm accessToken={accessToken} />}
-      </div>
+      <CustomSuspense isLoading={profileQuery.isPending} fallback={<BaseSkeleton className="h-72 w-full" />}>
+        {profileQuery.error ? (
+          <NoResultFoundWrapper data={[]} title="Couldn't load your profile" message={profileQuery.error.message} onRetry={() => profileQuery.refetch()}>
+            {null}
+          </NoResultFoundWrapper>
+        ) : profileQuery.data ? (
+          <div className="flex flex-col gap-5">
+            <div className="rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
+              <DashboardPageHeader
+                leading={<BaseAvatar name={profileQuery.data.name} src={profileQuery.data.profile?.profilePhoto ?? undefined} size="lg" fallbackTone="primary" />}
+                title={profileQuery.data.name}
+                subtitle="Your account"
+                action={<BaseButton type="submit" form="customer-profile-form" isLoading={isProfileSaving}>Save changes</BaseButton>}
+              />
+            </div>
+            <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+              <ProfileForm user={profileQuery.data} onSavingChange={setIsProfileSaving} />
+              <PasswordForm />
+            </div>
+          </div>
+        ) : null}
+      </CustomSuspense>
     </SectionErrorBoundary>
   );
 }
 
-function ProfileForm({ user, accessToken }: { user: CurrentUser; accessToken: string }) {
+function ProfileForm({ user, onSavingChange }: { user: CurrentUser; onSavingChange: (isSaving: boolean) => void }) {
   const mutation = useUpdateMyProfileMutation();
+  const { notify } = useToast();
 
   const form = useForm({
     defaultValues: {
@@ -68,12 +84,21 @@ function ProfileForm({ user, accessToken }: { user: CurrentUser; accessToken: st
     },
     validators: { onSubmit: profileFormSchema },
     onSubmit: async ({ value }) => {
-      await mutation.mutateAsync({ payload: value, accessToken });
+      onSavingChange(true);
+      try {
+        await mutation.mutateAsync(value);
+        notify({ tone: "success", title: "Profile saved", description: "Your account details have been updated." });
+      } catch (error) {
+        notify({ tone: "danger", title: "Couldn't save your profile", description: (error as Error).message });
+      } finally {
+        onSavingChange(false);
+      }
     },
   });
 
   return (
     <form
+      id="customer-profile-form"
       onSubmit={(event) => {
         event.preventDefault();
         form.handleSubmit();
@@ -83,11 +108,9 @@ function ProfileForm({ user, accessToken }: { user: CurrentUser; accessToken: st
     >
       <div>
         <h3 className="font-display text-lg font-semibold tracking-tight text-card-foreground">
-          Profile details
+          Personal details
         </h3>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Keep your contact info up to date so technicians can reach you.
-        </p>
+        <p className="mt-1 text-sm text-muted-foreground">Used on your bookings</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -108,6 +131,11 @@ function ProfileForm({ user, accessToken }: { user: CurrentUser; accessToken: st
             </div>
           )}
         </form.Field>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="profile-email">Email</Label>
+          <Input id="profile-email" value={user.email} readOnly aria-readonly="true" />
+        </div>
 
         <form.Field name="phone">
           {(field) => (
@@ -153,22 +181,17 @@ function ProfileForm({ user, accessToken }: { user: CurrentUser; accessToken: st
               onChange={(event) => field.handleChange(event.target.value)}
               rows={3}
               placeholder="Anything technicians should know about you or your home."
-              className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         )}
       </form.Field>
 
-      <div className="flex items-center justify-end gap-3">
-        <BaseButton type="submit" isLoading={mutation.isPending}>
-          Save changes
-        </BaseButton>
-      </div>
     </form>
   );
 }
 
-function PasswordForm({ accessToken }: { accessToken: string }) {
+function PasswordForm() {
   const mutation = useUpdateMyPasswordMutation();
 
   const form = useForm({
@@ -178,7 +201,6 @@ function PasswordForm({ accessToken }: { accessToken: string }) {
       await mutation.mutateAsync({
         oldPassword: value.oldPassword,
         newPassword: value.newPassword,
-        accessToken,
       });
       formApi.reset();
     },

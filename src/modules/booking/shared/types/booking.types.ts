@@ -43,6 +43,18 @@ export interface UpdateTechnicianBookingStatusPayload {
 export interface CustomerBookingListItem extends Booking {
   technician?: { id: string; name: string } | null;
   service?: { id: string; title: string; price: string } | null;
+  payment?: {
+    id: string;
+    amount: string;
+    status: "PENDING" | "PAID" | "REFUNDED" | "FAILED";
+    createdAt: string;
+  } | null;
+  review?: {
+    id: string;
+    rating: number;
+    comment: string | null;
+    createdAt: string;
+  } | null;
 }
 
 export type CustomerCancellableBookingStatus = "REQUESTED" | "ACCEPTED" | "PAID";

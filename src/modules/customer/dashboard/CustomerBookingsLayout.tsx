@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { CUSTOMER_NAV } from "./customer.navigation";
 import { CustomerBookingsSection } from "./sections/CustomerBookingsSection";
 
-interface CustomerBookingsLayoutProps {
-  accessToken: string | null;
-}
-
-export function CustomerBookingsLayout({ accessToken }: CustomerBookingsLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CustomerBookingsLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -18,10 +14,11 @@ export function CustomerBookingsLayout({ accessToken }: CustomerBookingsLayoutPr
       nav={CUSTOMER_NAV}
       role="CUSTOMER"
       user={{ name: user?.name ?? "", email: user?.email }}
-      title="Bookings"
+      title="Overview"
       brand={{ label: "FixMate" }}
+      contentClassName="px-6 py-7 lg:px-9"
     >
-      <CustomerBookingsSection accessToken={accessToken} />
+      <CustomerBookingsSection />
     </AppDashboardShell>
   );
 }

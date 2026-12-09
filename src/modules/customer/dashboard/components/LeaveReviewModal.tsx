@@ -22,17 +22,11 @@ const RATING_SLOTS = [1, 2, 3, 4, 5];
 
 interface LeaveReviewModalProps {
   bookingId: string;
-  accessToken: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function LeaveReviewModal({
-  bookingId,
-  accessToken,
-  isOpen,
-  onOpenChange,
-}: LeaveReviewModalProps) {
+export function LeaveReviewModal({ bookingId, isOpen, onOpenChange }: LeaveReviewModalProps) {
   return (
     <MultipageModal
       open={isOpen}
@@ -41,7 +35,7 @@ export function LeaveReviewModal({
       overlayDismiss="always"
     >
       <MultipageModal.Page id="review-form" maxWidth="max-w-[480px]">
-        <ReviewForm bookingId={bookingId} accessToken={accessToken} />
+        <ReviewForm bookingId={bookingId} />
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -49,7 +43,7 @@ export function LeaveReviewModal({
   );
 }
 
-function ReviewForm({ bookingId, accessToken }: Omit<LeaveReviewModalProps, "isOpen" | "onOpenChange">) {
+function ReviewForm({ bookingId }: Omit<LeaveReviewModalProps, "isOpen" | "onOpenChange">) {
   const { close, goTo } = useMultipageModalSelector();
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const mutation = useCreateReviewMutation();
@@ -59,7 +53,7 @@ function ReviewForm({ bookingId, accessToken }: Omit<LeaveReviewModalProps, "isO
     validators: { onSubmit: reviewFormSchema },
     onSubmit: async ({ value }) => {
       try {
-        await mutation.mutateAsync({ bookingId, rating: value.rating, comment: value.comment, accessToken });
+        await mutation.mutateAsync({ bookingId, rating: value.rating, comment: value.comment });
         goTo(Modal_Keys.success, { title: "Review submitted" });
       } catch (error) {
         goTo(Modal_Keys.error, { message: (error as Error).message });
@@ -131,7 +125,7 @@ function ReviewForm({ bookingId, accessToken }: Omit<LeaveReviewModalProps, "isO
               onChange={(event) => field.handleChange(event.target.value)}
               rows={4}
               placeholder="Fixed the leak fast, very professional"
-              className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>

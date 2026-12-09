@@ -1,123 +1,132 @@
 "use client";
 
-import { useState } from "react";
-import { Receipt } from "lucide-react";
-import { Badge, type BadgeProps } from "@/design-system/feedback/badge/Badge";
+import { CreditCard, Receipt, Wallet } from "lucide-react";
+import { DashboardDataTable } from "@/design-system/dashboard/DashboardDataTable";
+import { DashboardKpiStrip } from "@/design-system/dashboard/DashboardKpiStrip";
+import { DashboardPageHeader } from "@/design-system/dashboard/DashboardPageHeader";
+import { DashboardStatusPill } from "@/design-system/dashboard/DashboardStatusPill";
 import { SectionErrorBoundary } from "@/design-system/layout/wrapper/error/SectionErrorBoundary";
 import { CustomSuspense } from "@/design-system/layout/wrapper/CustomSuspense";
 import { NoResultFoundWrapper } from "@/design-system/placeholder/no-result-found-wrapper/NoResultFoundWrapper";
-import { Pagination } from "@/design-system/pagination/offset/Pagination";
+import { BaseSkeleton } from "@/design-system/placeholder/skeleton/BaseSkeleton";
 import { BookingTableSkeleton } from "@/modules/technician/dashboard/components/BookingTableSkeleton";
-import { useCustomerPaymentListQuery } from "@/modules/payment/customer/services/queries/customer-payment.service.hooks";
-import type { Payment, PaymentStatus } from "@/modules/payment/shared/types/payment.types";
+import { PayNowButton } from "../components/PayNowButton";
+import type { CustomerBookingListItem } from "@/modules/booking/shared/types/booking.types";
+import { getBookingStatusConfig } from "@/modules/booking/shared/util/getBookingStatusConfig";
+import { useCustomerBookingListQuery } from "@/modules/booking/customer/services/queries/customer-booking.service.hooks";
 
-const PAGE_SIZE = 10;
+const LIST_LIMIT = 200;
 const CURRENCY_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const DATE_FORMAT = new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" });
 
-const PAYMENT_STATUS_CONFIG: Record<PaymentStatus, { label: string; tone: NonNullable<BadgeProps["tone"]> }> = {
-  PAID: { label: "Paid", tone: "success" },
-  PENDING: { label: "Pending", tone: "warning" },
-  REFUNDED: { label: "Refunded", tone: "info" },
-  FAILED: { label: "Failed", tone: "danger" },
+const PAYMENT_STATUS_CONFIG = {
+  PENDING: { label: "Pending", tone: "warning" as const },
+  PAID: { label: "Paid", tone: "success" as const },
+  REFUNDED: { label: "Refunded", tone: "info" as const },
+  FAILED: { label: "Failed", tone: "danger" as const },
 };
 
-interface CustomerPaymentsSectionProps {
-  accessToken: string | null;
-}
-
-export function CustomerPaymentsSection({ accessToken }: CustomerPaymentsSectionProps) {
-  const [page, setPage] = useState(1);
-  const query = useCustomerPaymentListQuery({ page, limit: PAGE_SIZE, accessToken });
-
-  const payments = query.data?.data ?? [];
-  const totalPages = query.data?.meta.totalPage ?? 1;
-  const totalPaid = payments
-    .filter((payment) => payment.status === "PAID")
-    .reduce((sum, payment) => sum + Number(payment.amount), 0);
+export function CustomerPaymentsSection() {
+  const query = useCustomerBookingListQuery({ page: 1, limit: LIST_LIMIT });
+  const bookings = query.data?.data ?? [];
+  const totalPaid = bookings.reduce((sum, booking) => (
+    booking.payment?.status === "PAID" ? sum + Number(booking.payment.amount) : sum
+  ), 0);
+  const awaitingPayment = bookings.filter((booking) => booking.status === "ACCEPTED" && booking.payment?.status !== "PAID").length;
+  const paidBookings = bookings.filter((booking) => booking.payment?.status === "PAID").length;
 
   return (
     <SectionErrorBoundary sectionName="Payments">
-      <section className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className="font-display text-lg font-semibold tracking-tight text-card-foreground">
-            Payment history
-          </h3>
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            {CURRENCY_FORMAT.format(totalPaid)} paid this page
-          </span>
-        </div>
+      <div className="flex flex-col gap-5">
+        <DashboardPageHeader title="Payments" subtitle="Every payment on your record" />
+        {query.isPending && <BaseSkeleton className="h-28 w-full rounded-card" />}
+        {query.data && <DashboardKpiStrip items={[
+          { label: "Paid in total", value: CURRENCY_FORMAT.format(totalPaid), icon: <Wallet className="size-4" aria-hidden="true" /> },
+          { label: "Awaiting payment", value: awaitingPayment.toLocaleString(), icon: <CreditCard className="size-4" aria-hidden="true" /> },
+          { label: "Paid bookings", value: paidBookings.toLocaleString(), icon: <Receipt className="size-4" aria-hidden="true" /> },
+        ]} />}
 
-        <CustomSuspense isLoading={query.isPending} fallback={<BookingTableSkeleton length={PAGE_SIZE} columns={5} />}>
+        <CustomSuspense isLoading={query.isPending} fallback={<BookingTableSkeleton length={6} columns={6} />}>
           {query.error ? (
-            <NoResultFoundWrapper
-              data={[]}
-              title="Couldn't load payments"
-              message={query.error.message}
-              onRetry={() => query.refetch()}
-            >
+            <NoResultFoundWrapper data={[]} title="Couldn't load payments" message={query.error.message} onRetry={() => query.refetch()}>
               {null}
             </NoResultFoundWrapper>
           ) : (
-            <NoResultFoundWrapper
-              data={payments}
-              icon={<Receipt className="size-9" aria-hidden="true" />}
-              title="No payments yet"
-              message="Payments you make for bookings will be recorded here."
-            >
-              <div className="flex flex-col gap-6">
-                <PaymentsTable payments={payments} />
-                <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
-              </div>
+            <NoResultFoundWrapper data={bookings} icon={<Receipt className="size-9" aria-hidden="true" />} title="No payments yet" message="Payments you make for bookings will be recorded here.">
+              <PaymentsTable bookings={bookings} />
             </NoResultFoundWrapper>
           )}
         </CustomSuspense>
-      </section>
+      </div>
     </SectionErrorBoundary>
   );
 }
 
-function PaymentsTable({ payments }: { payments: Payment[] }) {
+function PaymentsTable({ bookings }: { bookings: CustomerBookingListItem[] }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-160 border-collapse text-sm">
-        <thead>
-          <tr className="border-b border-border text-left text-xs uppercase tracking-wide text-muted-foreground">
-            <th className="py-2.5 pr-4 font-medium">Payment</th>
-            <th className="py-2.5 pr-4 font-medium">Service</th>
-            <th className="py-2.5 pr-4 font-medium">Status</th>
-            <th className="py-2.5 pr-4 font-medium">Date</th>
-            <th className="py-2.5 pl-4 text-right font-medium">Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          {payments.map((payment) => {
-            const statusConfig = PAYMENT_STATUS_CONFIG[payment.status];
-
-            return (
-              <tr key={payment.id} className="border-b border-border/60 last:border-0">
-                <td className="py-3 pr-4 font-medium text-card-foreground">
-                  {payment.id.slice(0, 8).toUpperCase()}
-                </td>
-                <td className="py-3 pr-4 text-card-foreground">
-                  {payment.booking?.service?.title ?? "—"}
-                </td>
-                <td className="py-3 pr-4">
-                  <Badge tone={statusConfig.tone} size="sm">
-                    {statusConfig.label}
-                  </Badge>
-                </td>
-                <td className="py-3 pr-4 text-muted-foreground tabular-nums">
-                  {DATE_FORMAT.format(new Date(payment.createdAt))}
-                </td>
-                <td className="py-3 pl-4 text-right font-medium text-card-foreground tabular-nums">
-                  {CURRENCY_FORMAT.format(Number(payment.amount))}
-                </td>
+    <>
+      <div className="flex flex-col gap-3 md:hidden">
+        {bookings.map((booking) => <PaymentCard key={booking.id} booking={booking} />)}
+      </div>
+      <div className="hidden md:block">
+        <DashboardDataTable>
+          <table className="w-full min-w-[820px] border-collapse text-sm">
+            <thead>
+              <tr className="border-b border-border bg-muted/50 text-left font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                <th className="px-5 py-3 font-medium">Service</th>
+                <th className="px-5 py-3 font-medium">Technician</th>
+                <th className="px-5 py-3 font-medium">Date</th>
+                <th className="px-5 py-3 text-right font-medium">Amount</th>
+                <th className="px-5 py-3 font-medium">Status</th>
+                <th className="px-5 py-3 text-right font-medium">Action</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+            </thead>
+            <tbody>
+              {bookings.map((booking) => (
+                <tr key={booking.id} className="border-b border-border/70 transition-colors last:border-0 hover:bg-muted/30">
+                  <td className="px-5 py-3 font-semibold text-card-foreground">{booking.service?.title ?? "—"}</td>
+                  <td className="px-5 py-3 text-card-foreground">{booking.technician?.name ?? "—"}</td>
+                  <td className="px-5 py-3 text-muted-foreground tabular-nums">{DATE_FORMAT.format(new Date(booking.scheduledAt))}</td>
+                  <td className="px-5 py-3 text-right font-medium tabular-nums text-card-foreground">{formatAmount(booking)}</td>
+                  <td className="px-5 py-3"><PaymentStatus booking={booking} /></td>
+                  <td className="px-5 py-3 text-right">{booking.status === "ACCEPTED" && !booking.payment && <PayNowButton bookingId={booking.id} />}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </DashboardDataTable>
+      </div>
+    </>
   );
+}
+
+function PaymentCard({ booking }: { booking: CustomerBookingListItem }) {
+  return (
+    <article className="rounded-card border border-border bg-card p-4 shadow-card">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-semibold text-card-foreground">{booking.service?.title ?? "—"}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{booking.technician?.name ?? "—"}</p>
+        </div>
+        <PaymentStatus booking={booking} />
+      </div>
+      <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
+        <span className="text-muted-foreground">{DATE_FORMAT.format(new Date(booking.scheduledAt))}</span>
+        <strong className="tabular-nums text-card-foreground">{formatAmount(booking)}</strong>
+      </div>
+      {booking.status === "ACCEPTED" && !booking.payment && <div className="mt-3 flex justify-end"><PayNowButton bookingId={booking.id} /></div>}
+    </article>
+  );
+}
+
+function PaymentStatus({ booking }: { booking: CustomerBookingListItem }) {
+  const config = booking.payment
+    ? PAYMENT_STATUS_CONFIG[booking.payment.status]
+    : getBookingStatusConfig(booking.status);
+  return <DashboardStatusPill label={config.label} tone={config.tone} />;
+}
+
+function formatAmount(booking: CustomerBookingListItem) {
+  const amount = booking.payment?.amount ?? booking.service?.price;
+  return amount ? CURRENCY_FORMAT.format(Number(amount)) : "—";
 }

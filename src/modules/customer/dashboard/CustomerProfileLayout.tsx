@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { CUSTOMER_NAV } from "./customer.navigation";
 import { CustomerProfileSection } from "./sections/CustomerProfileSection";
 
-interface CustomerProfileLayoutProps {
-  accessToken: string | null;
-}
-
-export function CustomerProfileLayout({ accessToken }: CustomerProfileLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CustomerProfileLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -21,7 +17,7 @@ export function CustomerProfileLayout({ accessToken }: CustomerProfileLayoutProp
       title="Profile"
       brand={{ label: "FixMate" }}
     >
-      <CustomerProfileSection accessToken={accessToken} />
+      <CustomerProfileSection />
     </AppDashboardShell>
   );
 }

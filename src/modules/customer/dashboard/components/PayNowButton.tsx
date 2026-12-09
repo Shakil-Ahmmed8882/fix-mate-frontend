@@ -6,17 +6,16 @@ import { useCreatePaymentMutation } from "@/modules/payment/customer/services/mu
 
 interface PayNowButtonProps {
   bookingId: string;
-  accessToken: string;
 }
 
-export function PayNowButton({ bookingId, accessToken }: PayNowButtonProps) {
+export function PayNowButton({ bookingId }: PayNowButtonProps) {
   const [error, setError] = useState<string | null>(null);
   const mutation = useCreatePaymentMutation();
 
   function handlePay() {
     setError(null);
     mutation.mutate(
-      { bookingId, accessToken },
+      { bookingId },
       {
         onSuccess: (result) => {
           window.location.href = result.checkoutUrl;

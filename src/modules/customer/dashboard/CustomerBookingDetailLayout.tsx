@@ -7,14 +7,10 @@ import { CustomerBookingDetailSection } from "./sections/CustomerBookingDetailSe
 
 interface CustomerBookingDetailLayoutProps {
   bookingId: string;
-  accessToken: string | null;
 }
 
-export function CustomerBookingDetailLayout({
-  bookingId,
-  accessToken,
-}: CustomerBookingDetailLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CustomerBookingDetailLayout({ bookingId }: CustomerBookingDetailLayoutProps) {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -25,7 +21,7 @@ export function CustomerBookingDetailLayout({
       title="Booking detail"
       brand={{ label: "FixMate" }}
     >
-      <CustomerBookingDetailSection bookingId={bookingId} accessToken={accessToken} />
+      <CustomerBookingDetailSection bookingId={bookingId} />
     </AppDashboardShell>
   );
 }

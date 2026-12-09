@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { CUSTOMER_NAV } from "./customer.navigation";
 import { CustomerPaymentsSection } from "./sections/CustomerPaymentsSection";
 
-interface CustomerPaymentsLayoutProps {
-  accessToken: string | null;
-}
-
-export function CustomerPaymentsLayout({ accessToken }: CustomerPaymentsLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CustomerPaymentsLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -21,7 +17,7 @@ export function CustomerPaymentsLayout({ accessToken }: CustomerPaymentsLayoutPr
       title="Payments"
       brand={{ label: "FixMate" }}
     >
-      <CustomerPaymentsSection accessToken={accessToken} />
+      <CustomerPaymentsSection />
     </AppDashboardShell>
   );
 }

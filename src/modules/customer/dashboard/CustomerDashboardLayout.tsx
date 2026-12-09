@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { CUSTOMER_NAV } from "./customer.navigation";
 import { CustomerOverviewSection } from "./sections/CustomerOverviewSection";
 
-interface CustomerDashboardLayoutProps {
-  accessToken: string | null;
-}
-
-export function CustomerDashboardLayout({ accessToken }: CustomerDashboardLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function CustomerDashboardLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -20,8 +16,9 @@ export function CustomerDashboardLayout({ accessToken }: CustomerDashboardLayout
       user={{ name: user?.name ?? "", email: user?.email }}
       title="Overview"
       brand={{ label: "FixMate" }}
+      contentClassName="px-6 py-7 lg:px-9"
     >
-      <CustomerOverviewSection accessToken={accessToken} />
+      <CustomerOverviewSection name={user?.name} />
     </AppDashboardShell>
   );
 }

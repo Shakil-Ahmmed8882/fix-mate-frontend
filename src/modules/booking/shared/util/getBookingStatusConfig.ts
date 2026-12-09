@@ -16,6 +16,8 @@ const STATUS_CONFIG: Record<BookingStatus, BookingStatusConfig> = {
   CANCELLED: { label: "Cancelled", tone: "danger" },
 };
 
+const FALLBACK_STATUS_CONFIG: BookingStatusConfig = { label: "Unknown", tone: "neutral" };
+
 export function getBookingStatusConfig(status: BookingStatus): BookingStatusConfig {
-  return STATUS_CONFIG[status];
+  return STATUS_CONFIG[status] ?? FALLBACK_STATUS_CONFIG;
 }

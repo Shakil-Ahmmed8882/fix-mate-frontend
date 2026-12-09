@@ -8,14 +8,12 @@ import { useCancelCustomerBookingMutation } from "@/modules/booking/customer/ser
 
 interface CancelBookingConfirmModalProps {
   bookingId: string;
-  accessToken: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
 export function CancelBookingConfirmModal({
   bookingId,
-  accessToken,
   isOpen,
   onOpenChange,
 }: CancelBookingConfirmModalProps) {
@@ -27,7 +25,7 @@ export function CancelBookingConfirmModal({
       overlayDismiss="always"
     >
       <MultipageModal.Page id="confirm" maxWidth="max-w-[520px]" hideCloseButton>
-        <ConfirmContent bookingId={bookingId} accessToken={accessToken} />
+        <ConfirmContent bookingId={bookingId} />
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -35,13 +33,13 @@ export function CancelBookingConfirmModal({
   );
 }
 
-function ConfirmContent({ bookingId, accessToken }: Omit<CancelBookingConfirmModalProps, "isOpen" | "onOpenChange">) {
+function ConfirmContent({ bookingId }: Omit<CancelBookingConfirmModalProps, "isOpen" | "onOpenChange">) {
   const { close, goTo } = useMultipageModalSelector();
   const mutation = useCancelCustomerBookingMutation();
 
   function handleConfirm() {
     mutation.mutate(
-      { bookingId, accessToken },
+      { bookingId },
       {
         onSuccess: () => goTo(Modal_Keys.success, { title: "Booking cancelled" }),
         onError: (error) => goTo(Modal_Keys.error, { message: error.message }),
