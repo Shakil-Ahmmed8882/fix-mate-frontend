@@ -11,7 +11,6 @@ import { TechnicianProfileSection } from "./sections/TechnicianProfileSection";
 
 interface TechnicianProfileLayoutProps {
   technicianId: string | null;
-  accessToken: string | null;
 }
 
 function ProfileSkeleton() {
@@ -24,7 +23,7 @@ function ProfileSkeleton() {
   );
 }
 
-export function TechnicianProfileLayout({ technicianId, accessToken }: TechnicianProfileLayoutProps) {
+export function TechnicianProfileLayout({ technicianId }: TechnicianProfileLayoutProps) {
   const query = useOwnTechnicianProfileQuery(technicianId);
 
   return (
@@ -46,8 +45,8 @@ export function TechnicianProfileLayout({ technicianId, accessToken }: Technicia
             >
               {null}
             </NoResultFoundWrapper>
-          ) : query.data && accessToken ? (
-            <TechnicianProfileSection technician={query.data} accessToken={accessToken} />
+          ) : query.data ? (
+            <TechnicianProfileSection technician={query.data} />
           ) : null}
         </CustomSuspense>
       </SectionErrorBoundary>

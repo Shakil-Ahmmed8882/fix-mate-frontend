@@ -7,14 +7,10 @@ import type { BookingStatus } from "@/modules/booking/shared/types/booking.types
 import { TECHNICIAN_NAV } from "./technician.navigation";
 import { TechnicianBookingsSection } from "./sections/TechnicianBookingsSection";
 
-interface TechnicianBookingsLayoutProps {
-  accessToken: string | null;
-}
-
-export function TechnicianBookingsLayout({ accessToken }: TechnicianBookingsLayoutProps) {
+export function TechnicianBookingsLayout() {
   const [status, setStatus] = useState<BookingStatus | "ALL">("ALL");
   const [page, setPage] = useState(1);
-  const profileQuery = useMyProfileQuery(accessToken);
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -25,10 +21,8 @@ export function TechnicianBookingsLayout({ accessToken }: TechnicianBookingsLayo
       title="Incoming Bookings"
       brand={{ label: "FixMate" }}
       searchPlaceholder="Search bookings, customers"
-      notificationCount={2}
     >
       <TechnicianBookingsSection
-        accessToken={accessToken}
         status={status}
         onStatusChange={setStatus}
         page={page}

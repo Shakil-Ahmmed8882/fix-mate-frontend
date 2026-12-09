@@ -9,13 +9,11 @@ import { useDeleteTechnicianServiceMutation } from "../services/mutations/techni
 
 interface DeleteServiceConfirmModalProps {
   service: Service | null;
-  accessToken: string;
   onOpenChange: (open: boolean) => void;
 }
 
 export function DeleteServiceConfirmModal({
   service,
-  accessToken,
   onOpenChange,
 }: DeleteServiceConfirmModalProps) {
   return (
@@ -26,7 +24,7 @@ export function DeleteServiceConfirmModal({
       overlayDismiss="always"
     >
       <MultipageModal.Page id="confirm-delete" maxWidth="max-w-[520px]">
-        {service && <ConfirmDeleteContent service={service} accessToken={accessToken} />}
+        {service && <ConfirmDeleteContent service={service} />}
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -34,19 +32,13 @@ export function DeleteServiceConfirmModal({
   );
 }
 
-function ConfirmDeleteContent({
-  service,
-  accessToken,
-}: {
-  service: Service;
-  accessToken: string;
-}) {
+function ConfirmDeleteContent({ service }: { service: Service }) {
   const { goTo, close } = useMultipageModalSelector();
   const mutation = useDeleteTechnicianServiceMutation();
 
   function handleConfirm() {
     mutation.mutate(
-      { serviceId: service.id, accessToken },
+      { serviceId: service.id },
       {
         onSuccess: () => goTo(Modal_Keys.success, { title: "Service removed" }),
         onError: (error) => goTo(Modal_Keys.error, { message: error.message }),

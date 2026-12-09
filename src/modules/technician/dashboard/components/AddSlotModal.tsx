@@ -15,16 +15,15 @@ import { findConflict, isPastDate, toApiSlot, type PendingSlot } from "../util/a
 
 interface AddSlotModalProps {
   existingSlots: TechnicianAvailabilitySlot[];
-  accessToken: string;
 }
 
-export function AddSlotModal({ existingSlots, accessToken }: AddSlotModalProps) {
+export function AddSlotModal({ existingSlots }: AddSlotModalProps) {
   return (
     <MultipageModal initialPageId="add-slot">
       <OpenAddSlotButton />
 
       <MultipageModal.Page id="add-slot" maxWidth="max-w-[640px]">
-        <AddSlotForm existingSlots={existingSlots} accessToken={accessToken} />
+        <AddSlotForm existingSlots={existingSlots} />
       </MultipageModal.Page>
 
       <MultipageModal.Page id="select-time" maxWidth="max-w-[640px]" backTitle="Back to date">
@@ -103,7 +102,7 @@ function toDateInputValue(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function AddSlotForm({ existingSlots, accessToken }: AddSlotModalProps) {
+function AddSlotForm({ existingSlots }: AddSlotModalProps) {
   const { close, goTo, getPayload } = useMultipageModalSelector();
   const timePayload = getPayload("add-slot") as SelectTimePagePayload | undefined;
 
@@ -155,7 +154,7 @@ function AddSlotForm({ existingSlots, accessToken }: AddSlotModalProps) {
     const nextSlots = [...existingAsPending, candidate].map(toApiSlot);
 
     mutation.mutate(
-      { slots: nextSlots, accessToken },
+      { slots: nextSlots },
       {
         onSuccess: () => goTo(Modal_Keys.success, { title: "Slot added" }),
         onError: (error) => goTo(Modal_Keys.error, { message: error.message }),

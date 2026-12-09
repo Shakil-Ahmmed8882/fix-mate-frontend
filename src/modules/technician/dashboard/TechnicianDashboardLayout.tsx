@@ -5,12 +5,8 @@ import { useMyProfileQuery } from "@/modules/auth/shared/services/auth.service.h
 import { TECHNICIAN_NAV } from "./technician.navigation";
 import { TechnicianOverviewSection } from "./sections/TechnicianOverviewSection";
 
-interface TechnicianDashboardLayoutProps {
-  accessToken: string | null;
-}
-
-export function TechnicianDashboardLayout({ accessToken }: TechnicianDashboardLayoutProps) {
-  const profileQuery = useMyProfileQuery(accessToken);
+export function TechnicianDashboardLayout() {
+  const profileQuery = useMyProfileQuery();
   const user = profileQuery.data;
 
   return (
@@ -21,9 +17,8 @@ export function TechnicianDashboardLayout({ accessToken }: TechnicianDashboardLa
       title="Overview"
       brand={{ label: "FixMate" }}
       searchPlaceholder="Search bookings, customers"
-      notificationCount={2}
     >
-      <TechnicianOverviewSection accessToken={accessToken} />
+      <TechnicianOverviewSection name={user?.name} technicianId={user?.id ?? null} />
     </AppDashboardShell>
   );
 }

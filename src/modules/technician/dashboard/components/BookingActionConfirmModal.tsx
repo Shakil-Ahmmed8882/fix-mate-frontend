@@ -9,7 +9,6 @@ import { useUpdateTechnicianBookingStatusMutation } from "@/modules/booking/tech
 
 interface BookingActionConfirmModalProps {
   bookingId: string;
-  accessToken: string;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   action: {
@@ -23,7 +22,6 @@ interface BookingActionConfirmModalProps {
 
 export function BookingActionConfirmModal({
   bookingId,
-  accessToken,
   isOpen,
   onOpenChange,
   action,
@@ -36,9 +34,7 @@ export function BookingActionConfirmModal({
       overlayDismiss="always"
     >
       <MultipageModal.Page id="confirm" maxWidth="max-w-[420px]">
-        {action && (
-          <ConfirmContent bookingId={bookingId} accessToken={accessToken} action={action} />
-        )}
+        {action && <ConfirmContent bookingId={bookingId} action={action} />}
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -48,11 +44,9 @@ export function BookingActionConfirmModal({
 
 function ConfirmContent({
   bookingId,
-  accessToken,
   action,
 }: {
   bookingId: string;
-  accessToken: string;
   action: NonNullable<BookingActionConfirmModalProps["action"]>;
 }) {
   const { close, goTo } = useMultipageModalSelector();
@@ -60,7 +54,7 @@ function ConfirmContent({
 
   function handleConfirm() {
     mutation.mutate(
-      { bookingId, status: action.status, accessToken },
+      { bookingId, status: action.status },
       {
         onSuccess: () => goTo(Modal_Keys.success, { title: `${action.confirmLabel} succeeded` }),
         onError: (error) => goTo(Modal_Keys.error, { message: error.message }),

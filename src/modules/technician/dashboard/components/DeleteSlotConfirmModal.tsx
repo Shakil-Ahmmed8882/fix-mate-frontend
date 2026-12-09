@@ -11,14 +11,12 @@ import { toApiSlot } from "../util/availabilitySlot.util";
 interface DeleteSlotConfirmModalProps {
   slot: TechnicianAvailabilitySlot | null;
   allSlots: TechnicianAvailabilitySlot[];
-  accessToken: string;
   onOpenChange: (open: boolean) => void;
 }
 
 export function DeleteSlotConfirmModal({
   slot,
   allSlots,
-  accessToken,
   onOpenChange,
 }: DeleteSlotConfirmModalProps) {
   return (
@@ -29,7 +27,7 @@ export function DeleteSlotConfirmModal({
       overlayDismiss="always"
     >
       <MultipageModal.Page id="confirm-delete" maxWidth="max-w-[520px]">
-        {slot && <ConfirmDeleteContent slot={slot} allSlots={allSlots} accessToken={accessToken} />}
+        {slot && <ConfirmDeleteContent slot={slot} allSlots={allSlots} />}
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -40,11 +38,9 @@ export function DeleteSlotConfirmModal({
 function ConfirmDeleteContent({
   slot,
   allSlots,
-  accessToken,
 }: {
   slot: TechnicianAvailabilitySlot;
   allSlots: TechnicianAvailabilitySlot[];
-  accessToken: string;
 }) {
   const { goTo, close } = useMultipageModalSelector();
   const mutation = useUpdateAvailabilityMutation();
@@ -60,7 +56,7 @@ function ConfirmDeleteContent({
       }));
 
     mutation.mutate(
-      { slots: nextSlots, accessToken },
+      { slots: nextSlots },
       {
         onSuccess: () => goTo(Modal_Keys.success, { title: "Slot removed" }),
         onError: (error) => goTo(Modal_Keys.error, { message: error.message }),

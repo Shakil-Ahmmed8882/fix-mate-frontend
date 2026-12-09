@@ -10,11 +10,10 @@ const CURRENCY_FORMAT = new Intl.NumberFormat("en-US", { style: "currency", curr
 
 interface ServiceListingCardProps {
   service: Service;
-  accessToken: string;
   onDeleteRequest: (service: Service) => void;
 }
 
-export function ServiceListingCard({ service, accessToken, onDeleteRequest }: ServiceListingCardProps) {
+export function ServiceListingCard({ service, onDeleteRequest }: ServiceListingCardProps) {
   return (
     <div className="flex flex-col gap-4 rounded-card border border-border bg-card p-5 shadow-card">
       <div className="flex items-start justify-between gap-3">
@@ -41,7 +40,6 @@ export function ServiceListingCard({ service, accessToken, onDeleteRequest }: Se
         <div className="flex items-center gap-2">
           <ServiceFormModal
             service={service}
-            accessToken={accessToken}
             trigger={(open) => (
               <BaseButton size="sm" intent="outline" onClick={open}>
                 <Pencil className="size-3.5" aria-hidden="true" />

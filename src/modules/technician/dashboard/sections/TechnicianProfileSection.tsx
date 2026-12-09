@@ -1,107 +1,89 @@
 "use client";
 
-import { Mail, MapPin, Phone, Star } from "lucide-react";
-import { BaseAvatar } from "@/design-system/image/variation/avatar/BaseAvatar";
 import { Badge } from "@/design-system/feedback/badge/Badge";
 import { useToast } from "@/design-system/feedback/toast/ToastProvider";
 import type { TechnicianDetail } from "@/modules/technician/shared/types/technician.types";
-import { ProfileEditModal } from "../components/ProfileEditModal";
 import { AvailabilityToggle } from "../components/AvailabilityToggle";
+import { ProfileEditModal } from "../components/ProfileEditModal";
+import { TechnicianPageHeader } from "../components/TechnicianPageHeader";
 
 interface TechnicianProfileSectionProps {
   technician: TechnicianDetail;
-  accessToken: string;
 }
 
-function averageRating(reviews: TechnicianDetail["reviewsReceived"]) {
-  if (reviews.length === 0) return null;
-  return reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
-}
-
-export function TechnicianProfileSection({ technician, accessToken }: TechnicianProfileSectionProps) {
+export function TechnicianProfileSection({ technician }: TechnicianProfileSectionProps) {
   const { notify } = useToast();
-  const rating = averageRating(technician.reviewsReceived);
   const skills = technician.technicianProfile?.skills ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="overflow-hidden rounded-card border border-border bg-card shadow-card">
-        <div className="ticket-notch flex items-center justify-between border-b border-dashed border-border px-6 py-3">
-          <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Docket — Technician Profile
-          </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            {technician.servicesOffered.length} listings
-          </span>
-        </div>
-
-        <div className="flex flex-col gap-6 px-6 py-6 sm:flex-row sm:items-start sm:px-8 sm:py-8">
-          <BaseAvatar name={technician.name} src={technician.profile?.profilePhoto} size="xl" />
-
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-3">
-              <h2 className="font-display text-2xl font-semibold tracking-tight text-card-foreground">
-                {technician.name}
-              </h2>
-              <Badge tone={technician.activeStatus === "ACTIVE" ? "success" : "danger"} size="sm">
-                {technician.activeStatus === "ACTIVE" ? "Active" : "Blocked"}
-              </Badge>
-            </div>
-
-            <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-              {technician.profile?.bio || "You haven't added a bio yet."}
-            </p>
-
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5">
-                <Mail className="size-3.5" aria-hidden="true" />
-                {technician.email}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Phone className="size-3.5" aria-hidden="true" />
-                {technician.phone}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="size-3.5" aria-hidden="true" />
-                {technician.profile?.address || "No address on file"}
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-card-foreground">
-                <Star className="size-3.5 fill-warning text-warning" aria-hidden="true" />
-                {rating ? `${rating.toFixed(1)} rating · ` : "No ratings yet · "}
-                {technician.technicianProfile?.experienceYears ?? 0} yrs experience
-              </span>
-            </div>
-          </div>
-
-          <ProfileEditModal technician={technician} accessToken={accessToken} />
-        </div>
-      </section>
-
-      <AvailabilityToggle
-        isAvailable={technician.technicianProfile?.isAvailable ?? false}
-        accessToken={accessToken}
-        onError={(message) => notify({ tone: "danger", title: "Couldn't update availability", description: message })}
+    <div className="flex flex-col gap-5">
+      <TechnicianPageHeader
+        technician={technician}
+        title={technician.name}
+        subtitle="How customers see you"
+        action={<ProfileEditModal technician={technician} />}
       />
 
-      <section className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
-        <h3 className="font-display text-lg font-semibold tracking-tight text-card-foreground">
-          Skills & specialties
-        </h3>
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)]">
+        <section className="rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
+          <div className="mb-5">
+            <h2 className="font-display text-lg font-semibold text-card-foreground">Public profile</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Shown on your technician page</p>
+          </div>
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-2">
+            <ProfileValue label="Full name" value={technician.name} />
+            <ProfileValue label="Email" value={technician.email} />
+            <ProfileValue label="Phone" value={technician.phone || "Not provided"} />
+            <ProfileValue label="Address" value={technician.profile?.address || "Not provided"} />
+            <ProfileValue label="About you" value={technician.profile?.bio || "Not added yet"} fullWidth />
+            <ProfileValue label="Years of experience" value={String(technician.technicianProfile?.experienceYears ?? 0)} />
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <dt className="text-xs font-semibold text-muted-foreground">Skills</dt>
+              {skills.length > 0 ? (
+                <dd className="flex flex-wrap gap-2">
+                  {skills.map((skill) => <Badge key={skill} tone="neutral" size="sm" shape="rounded">{skill}</Badge>)}
+                </dd>
+              ) : <dd className="text-sm text-muted-foreground">No skills added yet</dd>}
+            </div>
+          </dl>
+        </section>
 
-        <div className="flex flex-wrap gap-2">
-          {skills.length > 0 ? (
-            skills.map((skill) => (
-              <Badge key={skill} tone="neutral" size="md" shape="rounded">
-                {skill}
+        <section className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
+          <div>
+            <h2 className="font-display text-lg font-semibold text-card-foreground">Availability</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Whether new bookings reach you</p>
+          </div>
+          <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
+            <div className="flex flex-col gap-2">
+              <span className="text-sm font-semibold text-card-foreground">Available for new jobs</span>
+              <Badge tone={technician.technicianProfile?.isAvailable ? "success" : "neutral"} size="sm">
+                {technician.technicianProfile?.isAvailable ? "On" : "Off"}
               </Badge>
-            ))
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No skills added yet — edit your profile to list your specialties.
-            </p>
-          )}
-        </div>
-      </section>
+            </div>
+            <AvailabilityToggle
+              variant="inline"
+              hideLabel
+              isAvailable={technician.technicianProfile?.isAvailable ?? false}
+              onError={(message) => notify({ tone: "danger", title: "Couldn't update availability", description: message })}
+            />
+          </div>
+          <div className="flex items-center justify-between gap-4 border-t border-border pt-4 text-sm">
+            <span className="text-muted-foreground">Account status</span>
+            <Badge tone={technician.activeStatus === "ACTIVE" ? "success" : "danger"} size="sm">
+              {technician.activeStatus === "ACTIVE" ? "Active" : "Blocked"}
+            </Badge>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function ProfileValue({ label, value, fullWidth = false }: { label: string; value: string; fullWidth?: boolean }) {
+  return (
+    <div className={`flex min-w-0 flex-col gap-1.5 ${fullWidth ? "sm:col-span-2" : ""}`}>
+      <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+      <dd className="break-words text-sm text-card-foreground">{value}</dd>
     </div>
   );
 }

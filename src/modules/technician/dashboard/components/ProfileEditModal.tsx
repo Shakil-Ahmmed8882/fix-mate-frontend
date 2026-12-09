@@ -34,16 +34,15 @@ const profileFormSchema = z.object({
 
 interface ProfileEditModalProps {
   technician: TechnicianDetail;
-  accessToken: string;
 }
 
-export function ProfileEditModal({ technician, accessToken }: ProfileEditModalProps) {
+export function ProfileEditModal({ technician }: ProfileEditModalProps) {
   return (
     <MultipageModal initialPageId="edit-profile">
       <OpenEditModalButton />
 
       <MultipageModal.Page id="edit-profile" maxWidth="max-w-[560px]">
-        <ProfileEditForm technician={technician} accessToken={accessToken} />
+        <ProfileEditForm technician={technician} />
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -61,7 +60,7 @@ function OpenEditModalButton() {
   );
 }
 
-function ProfileEditForm({ technician, accessToken }: ProfileEditModalProps) {
+function ProfileEditForm({ technician }: ProfileEditModalProps) {
   const { close, goTo } = useMultipageModalSelector();
   const [skills, setSkills] = useState<string[]>(technician.technicianProfile?.skills ?? []);
   const [skillDraft, setSkillDraft] = useState("");
@@ -88,11 +87,9 @@ function ProfileEditForm({ technician, accessToken }: ProfileEditModalProps) {
             bio: value.bio,
             address: value.address,
           },
-          accessToken,
         });
         await updateTechnicianProfile.mutateAsync({
           payload: { skills, experienceYears: value.experienceYears },
-          accessToken,
         });
         goTo(Modal_Keys.success, { title: "Profile updated" });
       } catch (error) {
@@ -193,7 +190,7 @@ function ProfileEditForm({ technician, accessToken }: ProfileEditModalProps) {
               onChange={(event) => field.handleChange(event.target.value)}
               rows={3}
               placeholder="Tell customers about your experience and specialties."
-              className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
         )}

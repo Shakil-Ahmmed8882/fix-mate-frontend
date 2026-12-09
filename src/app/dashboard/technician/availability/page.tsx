@@ -3,10 +3,5 @@ import { getCurrentSession } from "@/modules/auth/shared/services/session.action
 
 export default async function TechnicianAvailabilityPage() {
   const session = await getCurrentSession();
-  return (
-    <TechnicianAvailabilityLayout
-      technicianId={session?.userId ?? null}
-      accessToken={session?.accessToken ?? null}
-    />
-  );
+  return <TechnicianAvailabilityLayout technicianId={session?.userId ?? null} />;
 }

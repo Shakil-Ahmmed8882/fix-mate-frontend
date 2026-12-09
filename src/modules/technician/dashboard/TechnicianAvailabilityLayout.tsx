@@ -11,7 +11,6 @@ import { TechnicianAvailabilitySection } from "./sections/TechnicianAvailability
 
 interface TechnicianAvailabilityLayoutProps {
   technicianId: string | null;
-  accessToken: string | null;
 }
 
 function AvailabilitySkeleton() {
@@ -26,7 +25,6 @@ function AvailabilitySkeleton() {
 
 export function TechnicianAvailabilityLayout({
   technicianId,
-  accessToken,
 }: TechnicianAvailabilityLayoutProps) {
   const query = useOwnTechnicianProfileQuery(technicianId);
 
@@ -49,10 +47,10 @@ export function TechnicianAvailabilityLayout({
             >
               {null}
             </NoResultFoundWrapper>
-          ) : query.data && accessToken ? (
+          ) : query.data ? (
             <TechnicianAvailabilitySection
+              technician={query.data}
               slots={query.data.technicianProfile?.availabilitySlots ?? []}
-              accessToken={accessToken}
             />
           ) : null}
         </CustomSuspense>

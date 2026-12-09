@@ -1,5 +1,5 @@
 import { CalendarCheck, Hourglass, Wallet } from "lucide-react";
-import { RadialStat } from "@/design-system/chart/stat/RadialStat";
+import { DashboardKpiStrip } from "@/design-system/dashboard/DashboardKpiStrip";
 import type { TechnicianBookingListItem } from "@/modules/booking/shared/types/booking.types";
 import {
   getEarningsThisMonth,
@@ -24,28 +24,10 @@ export function OverviewStatsSection({ bookings }: OverviewStatsSectionProps) {
   const pendingRequests = getPendingRequestsCount(bookings);
 
   return (
-    <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-      <RadialStat
-        label="Jobs completed"
-        value={jobsCompleted.toLocaleString()}
-        progress={Math.min(100, Math.round((jobsCompleted / Math.max(bookings.length, 1)) * 100))}
-        tone="chart-1"
-        icon={<CalendarCheck className="size-5" aria-hidden="true" />}
-      />
-      <RadialStat
-        label="Earnings this month"
-        value={CURRENCY_FORMAT.format(earningsThisMonth)}
-        progress={Math.min(100, Math.round((earningsThisMonth / Math.max(earningsThisMonth, 1000)) * 100))}
-        tone="chart-2"
-        icon={<Wallet className="size-5" aria-hidden="true" />}
-      />
-      <RadialStat
-        label="Pending requests"
-        value={pendingRequests.toLocaleString()}
-        progress={Math.min(100, Math.round((pendingRequests / Math.max(bookings.length, 1)) * 100))}
-        tone="chart-3"
-        icon={<Hourglass className="size-5" aria-hidden="true" />}
-      />
-    </section>
+    <DashboardKpiStrip items={[
+      { label: "Pending requests", value: pendingRequests.toLocaleString(), detail: "Waiting for your answer", icon: <Hourglass className="size-4" aria-hidden="true" /> },
+      { label: "Jobs completed", value: jobsCompleted.toLocaleString(), detail: "All time", icon: <CalendarCheck className="size-4" aria-hidden="true" /> },
+      { label: "Earnings this month", value: CURRENCY_FORMAT.format(earningsThisMonth), detail: "From paid jobs", icon: <Wallet className="size-4" aria-hidden="true" /> },
+    ]} />
   );
 }

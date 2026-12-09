@@ -28,23 +28,22 @@ import {
 const serviceFormSchema = z.object({
   title: z.string().min(1, "Title is required"),
   description: z.string().min(1, "Description is required"),
-  price: z.number().positive("Price must be greater than 0"),
+  price: z.number().min(1, "Price must be at least $1"),
   categoryId: z.string().min(1, "Choose a category"),
 });
 
 interface ServiceFormModalProps {
   service?: Service;
-  accessToken: string;
   trigger?: (open: () => void) => React.ReactNode;
 }
 
-export function ServiceFormModal({ service, accessToken, trigger }: ServiceFormModalProps) {
+export function ServiceFormModal({ service, trigger }: ServiceFormModalProps) {
   return (
     <MultipageModal initialPageId="service-form">
       <OpenFormButton trigger={trigger} />
 
       <MultipageModal.Page id="service-form" maxWidth="max-w-[520px]">
-        <ServiceForm service={service} accessToken={accessToken} />
+        <ServiceForm service={service} />
       </MultipageModal.Page>
 
       {successErrorModalPages()}
@@ -66,7 +65,7 @@ function OpenFormButton({ trigger }: Pick<ServiceFormModalProps, "trigger">) {
   );
 }
 
-function ServiceForm({ service, accessToken }: Omit<ServiceFormModalProps, "trigger">) {
+function ServiceForm({ service }: Omit<ServiceFormModalProps, "trigger">) {
   const { close, goTo } = useMultipageModalSelector();
   const categoryQuery = useCategoryListQuery();
   const categories = categoryQuery.data?.data ?? [];
@@ -86,10 +85,10 @@ function ServiceForm({ service, accessToken }: Omit<ServiceFormModalProps, "trig
     onSubmit: async ({ value }) => {
       try {
         if (service) {
-          await updateMutation.mutateAsync({ serviceId: service.id, payload: value, accessToken });
+          await updateMutation.mutateAsync({ serviceId: service.id, payload: value });
           goTo(Modal_Keys.success, { title: "Service updated" });
         } else {
-          await createMutation.mutateAsync({ payload: value, accessToken });
+          await createMutation.mutateAsync({ payload: value });
           goTo(Modal_Keys.success, { title: "Service added" });
         }
       } catch (error) {
@@ -148,7 +147,7 @@ function ServiceForm({ service, accessToken }: Omit<ServiceFormModalProps, "trig
               onChange={(event) => field.handleChange(event.target.value)}
               rows={3}
               placeholder="Fix leaks, clogs, and faucet issues"
-              className="w-full resize-none rounded-md border border-border bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+          className="w-full resize-none rounded-md border border-field-border bg-field px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
             <ShowIf condition={field.state.meta.errors.length > 0}>
               <p className="text-xs text-danger">{field.state.meta.errors[0]?.message}</p>
@@ -164,7 +163,7 @@ function ServiceForm({ service, accessToken }: Omit<ServiceFormModalProps, "trig
               <Label htmlFor={field.name}>Price (USD)</Label>
               <NumberField
                 id={field.name}
-                min={0}
+                min={1}
                 step={0.01}
                 value={field.state.value}
                 onValueChange={(value) => field.handleChange(value ?? 0)}

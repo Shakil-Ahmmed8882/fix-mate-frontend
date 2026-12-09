@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ArrowUpRight, CalendarX } from "lucide-react";
+import { DashboardPageHeader } from "@/design-system/dashboard/DashboardPageHeader";
+import { baseButtonVariants } from "@/design-system/button/button.variants";
 import { SectionErrorBoundary } from "@/design-system/layout/wrapper/error/SectionErrorBoundary";
 import { CustomSuspense } from "@/design-system/layout/wrapper/CustomSuspense";
 import { NoResultFoundWrapper } from "@/design-system/placeholder/no-result-found-wrapper/NoResultFoundWrapper";
@@ -11,29 +13,17 @@ import { BookingTableSkeleton } from "../components/BookingTableSkeleton";
 
 const PREVIEW_SIZE = 5;
 
-interface IncomingBookingsSectionProps {
-  accessToken: string | null;
-}
-
-export function IncomingBookingsSection({ accessToken }: IncomingBookingsSectionProps) {
-  const query = useTechnicianBookingListQuery({ page: 1, limit: PREVIEW_SIZE, accessToken });
+export function IncomingBookingsSection() {
+  const query = useTechnicianBookingListQuery({ page: 1, limit: PREVIEW_SIZE });
   const bookings = query.data?.data ?? [];
 
   return (
     <SectionErrorBoundary sectionName="Incoming Bookings">
-      <section className="flex flex-col gap-5 rounded-card border border-border bg-card p-5 shadow-card sm:p-6">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className="font-display text-lg font-semibold tracking-tight text-card-foreground">
-            Incoming bookings
-          </h3>
-          <Link
-            href="/dashboard/technician/bookings"
-            className="inline-flex items-center gap-1 text-sm font-medium text-primary transition-colors hover:text-primary/80"
-          >
-            View all
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </Link>
-        </div>
+      <section className="flex flex-col gap-4">
+        <DashboardPageHeader
+          title="Incoming bookings"
+          action={<Link href="/dashboard/technician/bookings" className={baseButtonVariants({ size: "sm", intent: "ghost" })}>View all <ArrowUpRight className="size-3.5" aria-hidden="true" /></Link>}
+        />
 
         <CustomSuspense isLoading={query.isPending} fallback={<BookingTableSkeleton length={PREVIEW_SIZE} />}>
           {query.error ? (
@@ -52,7 +42,7 @@ export function IncomingBookingsSection({ accessToken }: IncomingBookingsSection
               title="No booking requests yet"
               message="New customer requests will show up here for you to accept or decline."
             >
-              <BookingTable bookings={bookings} accessToken={accessToken!} />
+              <BookingTable bookings={bookings} />
             </NoResultFoundWrapper>
           )}
         </CustomSuspense>

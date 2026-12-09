@@ -10,7 +10,6 @@ import { BookingActionConfirmModal } from "./BookingActionConfirmModal";
 interface BookingStatusActionProps {
   bookingId: string;
   status: BookingStatus;
-  accessToken: string;
 }
 
 interface PendingAction {
@@ -50,7 +49,7 @@ const COMPLETE_ACTION: PendingAction = {
   confirmLabel: "Complete job",
 };
 
-export function BookingStatusAction({ bookingId, status, accessToken }: BookingStatusActionProps) {
+export function BookingStatusAction({ bookingId, status }: BookingStatusActionProps) {
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(null);
 
   return (
@@ -90,7 +89,6 @@ export function BookingStatusAction({ bookingId, status, accessToken }: BookingS
 
       <BookingActionConfirmModal
         bookingId={bookingId}
-        accessToken={accessToken}
         isOpen={pendingAction !== null}
         onOpenChange={(open) => !open && setPendingAction(null)}
         action={pendingAction}
